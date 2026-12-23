@@ -1,0 +1,240 @@
+/*
+Copyright (C) 2023-2026 QuantumNous
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as
+published by the Free Software Foundation, either version 3 of the
+License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+For commercial licensing, please contact support@quantumnous.com
+*/
+
+:root {
+  --gateway-hue: 0deg;
+  --gateway-accent: #b6a6ff;
+  --gateway-light: #8cecff;
+  --gateway-start: #547eff;
+  --gateway-end: #8757fa;
+  --gateway-ink: #5144ca;
+  --font-ui-sans:
+    'Public Sans Variable', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+:root[data-gateway-palette='aqua'] {
+  --gateway-hue: -62deg;
+  --gateway-accent: #79f5dc;
+  --gateway-light: #a8f8ff;
+  --gateway-start: #078e97;
+  --gateway-end: #3277ed;
+  --gateway-ink: #006d78;
+}
+
+:root[data-gateway-palette='sunset'] {
+  --gateway-hue: 91deg;
+  --gateway-accent: #ffa8cb;
+  --gateway-light: #ffd3a4;
+  --gateway-start: #c23e91;
+  --gateway-end: #ed7256;
+  --gateway-ink: #a92368;
+}
+
+:root.dark {
+  --background: #060918;
+  --foreground: #eef2ff;
+  --card: #10152b;
+  --popover: #151b33;
+  --muted: #191f39;
+  --muted-foreground: #a2aece;
+  --border: #28304c;
+  --input: #343d5e;
+  --primary: var(--gateway-accent);
+  --primary-foreground: #090c20;
+  --sidebar: #0a0f22;
+  --skeleton-base: #19203a;
+  --skeleton-highlight: #293453;
+  --chart-2: var(--gateway-light);
+  --chart-3: #7a9aff;
+}
+
+:root.light {
+  --background: #f5f7ff;
+  --foreground: #161c35;
+  --card: #fff;
+  --popover: #fff;
+  --muted: #e9edfa;
+  --muted-foreground: #566382;
+  --border: #dce1f2;
+  --input: #c8d0e6;
+  --primary: var(--gateway-ink);
+  --primary-foreground: #fff;
+  --sidebar: #eff2ff;
+  --skeleton-base: #e8edfa;
+  --skeleton-highlight: #fcfdff;
+  --chart-2: #07839e;
+  --chart-3: #4469dc;
+}
+
+:root:is(.light, .dark) {
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --secondary: var(--muted);
+  --secondary-foreground: var(--foreground);
+  --accent: color-mix(in srgb, var(--primary) 13%, var(--card));
+  --accent-foreground: var(--foreground);
+  --ring: var(--primary);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--primary);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+  --chart-1: var(--primary);
+  --overview-accent-1: var(--chart-1);
+  --overview-accent-2: var(--chart-2);
+  --overview-accent-3: var(--chart-3);
+  --table-row: var(--card);
+  --table-header: var(--muted);
+  --table-header-hover: var(--accent);
+}
+
+img[src='/maszr.png'] {
+  object-fit: contain;
+  border-radius: 0;
+}
+
+body:not([data-theme-preset]) {
+  --maszr-haze:
+    radial-gradient(
+      ellipse 65% 390px at 78% 0%,
+      color-mix(in srgb, var(--gateway-end) 12%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      ellipse 55% 440px at 15% 0%,
+      color-mix(in srgb, var(--gateway-start) 11%, transparent),
+      transparent
+    );
+
+  &
+    :is(
+      .maszr-public,
+      [data-slot='sidebar-inset'],
+      [data-slot='sidebar-inner']
+    ) {
+    background-image: var(--maszr-haze);
+  }
+
+  & .maszr-public > header nav,
+  & [data-slot='sidebar-wrapper'] > header {
+    background-color: color-mix(in srgb, var(--sidebar) 78%, transparent);
+    backdrop-filter: blur(22px) saturate(145%);
+    box-shadow: 0 1px 0 var(--border);
+  }
+
+  & .maszr-public > header nav.h-16 {
+    border-radius: 0 0 18px 18px;
+    padding-inline: clamp(12px, 2vw, 26px);
+  }
+
+  & [data-slot='sidebar-menu-button'][data-active] {
+    background-image: linear-gradient(
+      105deg,
+      color-mix(in srgb, var(--primary) 12%, transparent),
+      transparent
+    );
+    color: var(--primary);
+    box-shadow: inset 2px 0 var(--primary);
+  }
+
+  & [data-slot='card'].bg-card {
+    background-image: linear-gradient(
+      128deg,
+      color-mix(in srgb, var(--gateway-start) 5%, transparent),
+      transparent 54%
+    );
+    border-color: var(--border);
+  }
+
+  & [data-slot='button'].bg-primary:where(:not(.gateway *)) {
+    background-image: linear-gradient(
+      115deg,
+      var(--primary),
+      color-mix(in srgb, var(--primary) 60%, var(--chart-2))
+    );
+    box-shadow: 0 3px 18px color-mix(in srgb, var(--primary) 14%, transparent);
+    transition:
+      box-shadow 200ms ease,
+      filter 200ms ease;
+  }
+
+  & [data-slot='button'].bg-primary:where(:not(.gateway *)):enabled:hover {
+    filter: brightness(1.08);
+    box-shadow: 0 4px 24px color-mix(in srgb, var(--primary) 26%, transparent);
+  }
+}
+
+/* Two bands of fine light above the content, clipped to the header. */
+body:not([data-theme-preset])
+  :is(.maszr-public > header nav, [data-slot='sidebar-wrapper'] > header) {
+  isolation: isolate;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: inherit;
+    background:
+      repeating-radial-gradient(
+        ellipse 65% 190% at 26% 245%,
+        var(--gateway-start) 0 1px,
+        transparent 1.5px 9px
+      ),
+      repeating-radial-gradient(
+        ellipse 52% 180% at 68% -125%,
+        var(--gateway-end) 0 1px,
+        transparent 1.5px 10px
+      );
+    mask-image: linear-gradient(
+      90deg,
+      transparent 12%,
+      black 36%,
+      transparent 54%,
+      black 72%,
+      transparent 91%
+    );
+    opacity: 0.07;
+  }
+}
+
+.maszr-public > header nav {
+  position: relative;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-gateway-paused])
+    body:not([data-theme-preset])
+    :is(
+      .maszr-public > header nav,
+      [data-slot='sidebar-wrapper'] > header
+    )::before {
+    animation: maszr-wave 12s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes maszr-wave {
+  to {
+    opacity: 0.15;
+    transform: scaleX(0.89);
+  }
+}

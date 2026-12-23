@@ -53,9 +53,21 @@ afterEach(() => {
   vi.restoreAllMocks()
   localStorage.clear()
   document.documentElement.classList.remove('light', 'dark')
+  sessionStorage.removeItem('gateway.palette')
+  sessionStorage.removeItem('gateway.paused')
+  delete document.documentElement.dataset.gatewayPalette
+  document.documentElement.removeAttribute('data-gateway-paused')
 })
 
 describe('index.html theme boot script', () => {
+  it('restores the chosen palette and motion setting on direct navigation', () => {
+    sessionStorage.setItem('gateway.palette', 'sunset')
+    sessionStorage.setItem('gateway.paused', 'true')
+    runBootScript()
+    expect(document.documentElement.dataset.gatewayPalette).toBe('sunset')
+    expect(document.documentElement).toHaveAttribute('data-gateway-paused')
+  })
+
   it('applies the saved dark preference to html before React mounts', () => {
     mockSystemDarkMode(false)
     localStorage.setItem(THEME_STORAGE_KEYS.mode, 'dark')
@@ -76,12 +88,19 @@ describe('index.html theme boot script', () => {
     expect(document.documentElement).not.toHaveClass('dark')
   })
 
-  it('follows the system dark mode when no preference is saved', () => {
-    mockSystemDarkMode(true)
+  it('defaults to dark on first visit even on a light system', () => {
+    mockSystemDarkMode(false)
 
     runBootScript()
 
     expect(document.documentElement).toHaveClass('dark')
+  })
+
+  it('honors an explicit system preference', () => {
+    mockSystemDarkMode(false)
+    localStorage.setItem(THEME_STORAGE_KEYS.mode, 'system')
+    runBootScript()
+    expect(document.documentElement).toHaveClass('light')
   })
 
   it('follows the system light mode when the saved value is invalid', () => {

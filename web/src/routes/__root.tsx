@@ -23,6 +23,7 @@ import {
   Outlet,
   redirect,
   useNavigate,
+  useRouterState,
 } from '@tanstack/react-router'
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools'
 import { useEffect } from 'react'
@@ -43,6 +44,21 @@ import {
 import { subscribeAuthSessionEvents } from '@/lib/auth-session-sync'
 import { resolveLegacyRoute } from '@/lib/legacy-route'
 import { useAuthStore } from '@/stores/auth-store'
+
+function DevelopmentTools() {
+  const enabled = useRouterState({
+    select: (state) =>
+      new URLSearchParams(state.location.searchStr).has('devtools'),
+  })
+  if (!enabled) return null
+
+  return (
+    <>
+      <ReactQueryDevtools buttonPosition='bottom-left' />
+      <TanStackRouterDevtools position='bottom-right' />
+    </>
+  )
+}
 
 function RootComponent() {
   const navigate = useNavigate()
@@ -97,12 +113,7 @@ function RootComponent() {
       <NavigationProgress />
       <Outlet />
       <Toaster closeButton duration={5000} position='top-center' richColors />
-      {import.meta.env.MODE === 'development' && (
-        <>
-          <ReactQueryDevtools buttonPosition='bottom-left' />
-          <TanStackRouterDevtools position='bottom-right' />
-        </>
-      )}
+      {import.meta.env.MODE === 'development' && <DevelopmentTools />}
     </ThemeCustomizationProvider>
   )
 }

@@ -1,3 +1,4 @@
+import { useQuery } from '@tanstack/react-query'
 /*
 Copyright (C) 2023-2026 QuantumNous
 
@@ -16,13 +17,13 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { useQuery } from '@tanstack/react-query'
-import { Construction } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { PublicLayout } from '@/components/layout'
 import { RichContent } from '@/components/rich-content'
 import { Skeleton } from '@/components/ui/skeleton'
+import { useSystemConfig } from '@/hooks/use-system-config'
 import { isHttpUrl, isLikelyHtml } from '@/lib/content-format'
 import { requireServerSuccess } from '@/lib/server-error-message'
 
@@ -30,23 +31,36 @@ import { getAboutContent } from './api'
 
 function EmptyAboutState() {
   const { t } = useTranslation()
-  const currentYear = new Date().getFullYear()
+  const { logo, systemName } = useSystemConfig()
+  const [currentYear] = useState(() => new Date().getFullYear())
 
   return (
-    <div className='flex min-h-[60vh] items-center justify-center p-8'>
-      <div className='max-w-2xl space-y-6 text-center'>
-        <div className='flex justify-center'>
-          <Construction className='text-muted-foreground h-24 w-24' />
+    <div className='flex min-h-[75svh] items-center justify-center px-2 py-10'>
+      <div className='max-w-2xl space-y-8 text-center'>
+        <div className='relative isolate mx-auto grid size-36 place-items-center'>
+          <div
+            aria-hidden
+            className='bg-primary/20 absolute inset-4 -z-10 rounded-full blur-2xl'
+          />
+          <div
+            aria-hidden
+            className='border-primary/25 absolute inset-0 -rotate-12 rounded-full border'
+          />
+          <div
+            aria-hidden
+            className='border-primary/15 absolute -inset-x-9 inset-y-8 -rotate-12 rounded-full border'
+          />
+          <img src={logo} alt='' className='size-24 object-contain' />
         </div>
-        <div className='space-y-2'>
-          <h2 className='text-2xl font-bold'>{t('No About Content Set')}</h2>
-          <p className='text-muted-foreground'>
-            {t(
-              'The administrator has not configured any about content yet. You can set it in the settings page, supporting HTML or URL.'
-            )}
+        <div className='space-y-3'>
+          <h1 className='text-4xl font-bold tracking-tight break-words sm:text-5xl'>
+            {systemName}
+          </h1>
+          <p className='text-muted-foreground text-lg'>
+            {t('One API for all your AI models.')}
           </p>
         </div>
-        <div className='space-y-4 text-sm'>
+        <div className='space-y-3 border-t pt-7 text-sm leading-relaxed break-words'>
           <p>
             {t('New API Project Repository:')}{' '}
             <a

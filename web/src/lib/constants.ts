@@ -23,6 +23,25 @@ For commercial licensing, please contact support@quantumnous.com
 // System Configuration Defaults
 export const DEFAULT_SYSTEM_NAME = 'New API'
 export const DEFAULT_LOGO = '/logo.png'
+export const SITE_NAME = 'MasZR AI'
+export const SITE_LOGO = '/maszr.png'
+
+export function siteName(name: unknown) {
+  return typeof name === 'string' && name.trim() && name !== DEFAULT_SYSTEM_NAME
+    ? name
+    : SITE_NAME
+}
+
+export function siteLogo(logo: unknown) {
+  return typeof logo === 'string' && logo.trim() && logo !== DEFAULT_LOGO
+    ? logo
+    : SITE_LOGO
+}
+
+export function siteIcon(logo: unknown) {
+  const url = siteLogo(logo)
+  return url === SITE_LOGO ? '/favicon.ico?v=maszr' : url
+}
 
 // LocalStorage Keys
 export const STORAGE_KEYS = {
