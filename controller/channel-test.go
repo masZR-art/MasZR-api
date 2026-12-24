@@ -101,6 +101,10 @@ func resolveChannelTestUserID(c *gin.Context) (int, error) {
 }
 
 func testChannel(ctx context.Context, channel *model.Channel, testUserID int, testModel string, endpointType string, isStream bool) testResult {
+	return runChannelTest(ctx, channel, testUserID, testModel, endpointType, isStream, nil)
+}
+
+func runChannelTest(ctx context.Context, channel *model.Channel, testUserID int, testModel string, endpointType string, isStream bool, probe *probeSample) testResult {
 	if ctx == nil {
 		ctx = context.Background()
 	}
@@ -272,6 +276,15 @@ func testChannel(ctx context.Context, channel *model.Channel, testUserID int, te
 	}
 
 	request := buildTestRequest(testModel, endpointType, channel, isStream)
+	if probe != nil {
+		chat, ok := request.(*dto.GeneralOpenAIRequest)
+		if !ok {
+			return testResult{localErr: errors.New("unsupported probe endpoint")}
+		}
+		chat.Messages[0].Content = "Count from 1 to 10. Numbers only."
+		chat.MaxTokens = lo.ToPtr(uint(32))
+		chat.MaxCompletionTokens = nil
+	}
 
 	info, err := relaycommon.GenRelayInfo(c, relayFormat, request, nil)
 
@@ -314,6 +327,9 @@ func testChannel(ctx context.Context, channel *model.Channel, testUserID int, te
 	testModel = info.UpstreamModelName
 	// 更新请求中的模型名称
 	request.SetModelName(testModel)
+	if probe != nil && !probeTextModel(testModel) {
+		return testResult{localErr: errors.New("unsupported mapped probe model")}
+	}
 
 	// InitChannelMeta resolved the API type, the provider plugin one included.
 	apiType := info.ApiType
@@ -337,7 +353,9 @@ func testChannel(ctx context.Context, channel *model.Channel, testUserID int, te
 	//// 创建一个用于日志的 info 副本，移除 ApiKey
 	//logInfo := info
 	//logInfo.ApiKey = ""
-	common.SysLog(common.LogText("testing channel %d with model %s , info %+v ", channel.Id, testModel, info.ToString()))
+	if probe == nil {
+		common.SysLog(common.LogText("testing channel %d with model %s , info %+v ", channel.Id, testModel, info.ToString()))
+	}
 
 	priceData, err := helper.ModelPriceHelper(c, info, 0, request.GetTokenCountMeta())
 	if err != nil {
@@ -546,6 +564,24 @@ func testChannel(ctx context.Context, channel *model.Channel, testUserID int, te
 	tok := time.Now()
 	milliseconds := tok.Sub(tik).Milliseconds()
 	consumedTime := float64(milliseconds) / 1000.0
+	if probe != nil {
+		probe.Latency = milliseconds
+		probe.Tokens = usage.CompletionTokens
+		probe.Quota = quota
+		if info.HasSendResponse() && info.FirstResponseTime.After(tik) {
+			probe.First = info.FirstResponseTime.Sub(tik).Milliseconds()
+			if ms := tok.Sub(info.FirstResponseTime).Milliseconds(); ms > 0 && usage.CompletionTokens > 0 {
+				probe.Speed = float64(usage.CompletionTokens) * 1000 / float64(ms)
+			}
+		}
+		if ctx.Err() != nil {
+			return testResult{localErr: ctx.Err()}
+		}
+		if !probeHasOutput(respBody) {
+			return testResult{localErr: errors.New("no output in probe")}
+		}
+		return testResult{context: c}
+	}
 	other := buildTestLogOther(c, info, priceData, usage, tieredResult)
 	model.RecordConsumeLog(c, testUserID, model.RecordConsumeLogParams{
 		ChannelId:        channel.Id,

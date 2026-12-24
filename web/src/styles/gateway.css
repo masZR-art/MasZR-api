@@ -118,6 +118,14 @@ For commercial licensing, please contact support@quantumnous.com
   letter-spacing: -0.055em;
 }
 
+@media (max-width: 480px) {
+  .gateway-header nav > div:first-child > a > span {
+    font-size: 16px;
+  }
+  .gateway-header nav > div:first-child > a > div {
+    max-width: 26px;
+  }
+}
 .gateway-header nav > div:first-child > a > div {
   width: 34px;
 }
@@ -580,7 +588,8 @@ For commercial licensing, please contact support@quantumnous.com
 
 @media (min-width: 1024px) {
   .gateway-header nav > div:first-child {
-    flex: none;
+    flex: 0 0 auto;
+    min-width: 11.5rem;
   }
   .gateway-header [data-slot='desktop-nav'] {
     flex: 1;

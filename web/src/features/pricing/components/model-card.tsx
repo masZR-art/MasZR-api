@@ -21,6 +21,7 @@ import { memo, useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { CopyButton } from '@/components/copy-button'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card'
 import { getLobeIcon } from '@/lib/lobe-icon'
@@ -29,6 +30,7 @@ import { useSystemConfigStore } from '@/stores/system-config-store'
 
 import { DEFAULT_TOKEN_UNIT } from '../constants'
 import { useBillingTime } from '../hooks/use-billing-time'
+import type { Report } from '../hooks/use-probes'
 import {
   getCardExamplePrice,
   getDynamicDisplayGroupRatio,
@@ -37,13 +39,14 @@ import {
   isUnconfiguredTaskUsageModel,
 } from '../lib/dynamic-price'
 import { parseTags } from '../lib/filters'
-import { isTokenBasedModel } from '../lib/model-helpers'
+import { displayModelName, isTokenBasedModel } from '../lib/model-helpers'
 import { withBasePricing } from '../lib/plugin-pricing'
 import { formatPrice, formatRequestPrice } from '../lib/price'
 import { taskPriceLabel, taskUsageUnitLabel } from '../lib/task-price-display'
 import type { PricingModel, PriceType, TokenUnit } from '../types'
 import { ModelBillingModeBadge } from './model-billing-mode-badge'
 import { ModelPerfBadge, type ModelPerfBadgeData } from './model-perf-badge'
+import { ProbeTrend } from './probe-trend'
 
 export interface ModelCardProps {
   model: PricingModel
@@ -53,6 +56,7 @@ export interface ModelCardProps {
   tokenUnit?: TokenUnit
   showRechargePrice?: boolean
   selectedGroup?: string
+  probes?: Report
   perf?: ModelPerfBadgeData
 }
 
@@ -66,12 +70,21 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
   const model = useMemo(() => withBasePricing(props.model), [props.model])
   const isTokenBased = isTokenBasedModel(model)
   const tokenUnitLabel = tokenUnit === 'K' ? '1K' : '1M'
+  const label = displayModelName(props.model.model_name)
+  const monitored = props.probes?.models[props.model.model_name]
+  const lastCheck = monitored?.at(-1)
+  let updated = props.perf ? '24h' : t('No performance data available')
+  if (monitored) {
+    updated = lastCheck
+      ? `${t('Last updated')} ${new Date(lastCheck.ts * 1000).toLocaleTimeString()}`
+      : t('Waiting')
+  }
   const tags = parseTags(props.model.tags)
   const groups = props.model.enable_groups || []
   const endpoints = props.model.supported_endpoint_types || []
   const modelIconKey = props.model.icon || props.model.vendor_icon
   const modelIcon = modelIconKey ? getLobeIcon(modelIconKey, 28) : null
-  const initial = props.model.model_name?.charAt(0).toUpperCase() || '?'
+  const initial = label.charAt(0).toUpperCase() || '?'
   const isUnconfiguredTaskUsage = isUnconfiguredTaskUsageModel(model)
   const billingTime = useBillingTime(model.billing_expr)
   const currency = useSystemConfigStore((state) => state.config.currency)
@@ -270,7 +283,7 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
   }
 
   return (
-    <Card className='hover:ring-foreground/20 h-full min-w-0 gap-3 transition-colors'>
+    <Card className='hover:ring-primary/40 h-full min-w-0 gap-3 hover:shadow-lg hover:shadow-indigo-500/5 motion-safe:transition-all motion-safe:duration-300 motion-safe:hover:-translate-y-0.5'>
       <CardHeader className='flex flex-row items-start gap-3'>
         <div
           aria-hidden
@@ -284,10 +297,10 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
         </div>
         <div className='min-w-0 flex-1'>
           <h3
-            className='line-clamp-2 font-mono text-[15px] leading-snug font-semibold [overflow-wrap:anywhere]'
-            title={props.model.model_name}
+            className='line-clamp-2 text-base leading-snug font-semibold tracking-tight [overflow-wrap:anywhere]'
+            title={label}
           >
-            {props.model.model_name}
+            {label}
           </h3>
           {props.model.vendor_name && (
             <p
@@ -314,16 +327,27 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
             <div
               role='group'
               aria-label={t('Tags')}
-              className='text-muted-foreground flex min-w-0 items-baseline gap-1.5 text-xs'
+              className='flex flex-wrap items-center gap-1.5'
             >
-              <span className='shrink-0'>{t('Tags')}</span>
-              <span className='truncate' title={tags.join(', ')}>
-                {tags.slice(0, 2).join(', ')}
-              </span>
-              {tags.length > 2 && (
-                <span className='shrink-0' title={tags.slice(2).join(', ')}>
-                  +{tags.length - 2}
-                </span>
+              {tags.length > 3 ? (
+                <>
+                  <span className='min-w-0 truncate' title={tags.join(', ')}>
+                    {tags.slice(0, 2).join(', ')}
+                  </span>
+                  <Badge variant='secondary' title={tags.slice(2).join(', ')}>
+                    +{tags.length - 2}
+                  </Badge>
+                </>
+              ) : (
+                tags.map((tag) => (
+                  <Badge
+                    key={tag}
+                    variant='secondary'
+                    className='bg-primary/8 text-primary border-primary/10 rounded-md px-2 py-0.5 text-[11px] font-medium'
+                  >
+                    {tag}
+                  </Badge>
+                ))
               )}
             </div>
           )}
@@ -398,19 +422,30 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
         )}
       </CardContent>
       <CardFooter className='mt-auto border-0 bg-transparent pt-0'>
-        <ModelPerfBadge
-          perf={props.perf}
-          className='border-border/60 border-t pt-2'
-        >
-          <Button
-            variant='ghost'
-            size='sm'
-            onClick={() => props.onClick(props.model.model_name || '')}
-          >
-            {t('Details')}
-            <ChevronRight aria-hidden className='size-3.5' />
-          </Button>
-        </ModelPerfBadge>
+        <div className='w-full min-w-0 space-y-2 border-t pt-3'>
+          {monitored && props.probes && (
+            <ProbeTrend name={props.model.model_name} report={props.probes} />
+          )}
+          {(props.perf || !props.probes) && (
+            <div className='space-y-1'>
+              <span className='text-muted-foreground text-[11px]'>
+                {t('User traffic')}
+              </span>
+              <ModelPerfBadge perf={props.perf} className='flex-wrap gap-1' />
+            </div>
+          )}
+          <div className='flex items-center justify-between'>
+            <span className='text-muted-foreground text-[11px]'>{updated}</span>
+            <Button
+              variant='ghost'
+              size='sm'
+              onClick={() => props.onClick(props.model.model_name)}
+            >
+              {t('Details')}
+              <ChevronRight aria-hidden className='size-3.5' />
+            </Button>
+          </div>
+        </div>
       </CardFooter>
     </Card>
   )

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"path/filepath"
 	"sync/atomic"
 	"testing"
 
@@ -492,4 +493,37 @@ func TestTestAllChannelsRejectsExistingActiveTask(t *testing.T) {
 	require.Equal(t, http.StatusConflict, recorder.Code)
 	require.Contains(t, recorder.Body.String(), existing.TaskID)
 	require.Contains(t, recorder.Body.String(), "A channel test task is already running or queued")
+}
+
+func TestModelProbeStream(t *testing.T) {
+	assert.False(t, probeHasOutput([]byte(`data: {"choices":[{"delta":{"content":""}}]}
+data: [DONE]`)))
+	assert.True(t, probeHasOutput([]byte(`data: {"choices":[{"delta":{"content":"1 2 3"}}]}`)))
+}
+
+func TestModelProbeHistory(t *testing.T) {
+	store := probeStore{path: filepath.Join(t.TempDir(), "history.json")}
+	target := probeTarget{Channel: 3, Model: "global:gpt-5.5"}
+	cfg := probeConfig{Enabled: true, Minutes: 60, Targets: []probeTarget{target}}
+	_, err := store.save(&cfg, nil)
+	require.NoError(t, err)
+	for i, ok := range []bool{false, false, false, false, true, false, false, false} {
+		sample := probeSample{probeTarget: target, probePoint: probePoint{Time: int64(i), OK: ok}}
+		alert, err := store.save(nil, &sample)
+		require.NoError(t, err)
+		assert.Equal(t, i == 2 || i == 7, alert)
+	}
+	restarted := probeStore{path: store.path}
+	state, err := restarted.snapshot()
+	require.NoError(t, err)
+	require.Equal(t, cfg, state.Config)
+	require.Len(t, state.Samples, 8)
+	assert.Equal(t, target, state.Samples[0].probeTarget)
+	_, err = restarted.save(nil, &probeSample{probeTarget: target, probePoint: probePoint{Time: probeWeek + 8, OK: true}})
+	require.NoError(t, err)
+	after, err := restarted.snapshot()
+	require.NoError(t, err)
+	assert.Len(t, after.Samples, 1)
+	assert.False(t, probeTextModel("global:kling-video-v3"))
+	assert.True(t, probeTextModel("global:glm-5.4"))
 }
