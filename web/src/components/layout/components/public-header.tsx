@@ -207,7 +207,7 @@ export function PublicHeader(props: PublicHeaderProps) {
       >
         <div
           className={cn(
-            'pointer-events-auto mx-auto transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]',
+            'pointer-events-auto mx-auto max-[380px]:px-2 transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]',
             scrolled ? 'max-w-[52rem] px-3 pt-3' : 'max-w-7xl px-4 pt-0 md:px-6'
           )}
         >
@@ -225,7 +225,7 @@ export function PublicHeader(props: PublicHeaderProps) {
                 to={homeUrl}
                 className='group flex min-w-0 items-center gap-1.5 sm:gap-2.5'
               >
-                <div className='flex size-8 shrink-0 items-center justify-center transition-all duration-300 group-hover:scale-105'>
+                <div className='flex size-8 shrink-0 items-center justify-center transition-all duration-300 group-hover:scale-105 max-[380px]:size-6'>
                   {logoContent}
                 </div>
                 <span
@@ -319,7 +319,7 @@ export function PublicHeader(props: PublicHeaderProps) {
             </div>
 
             {/* Mobile: compact actions + hamburger */}
-            <div className='flex shrink-0 items-center gap-2 lg:hidden'>
+            <div className='flex shrink-0 items-center gap-2 max-[380px]:gap-0 lg:hidden'>
               {showThemeSwitch && <ThemeSwitch />}
               {!showThemeSwitch && showLanguageSwitcher && <LanguageSwitcher />}
               {showAuthButtons && !loading && isAuthenticated && (
