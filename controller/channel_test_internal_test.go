@@ -495,7 +495,37 @@ func TestTestAllChannelsRejectsExistingActiveTask(t *testing.T) {
 	require.Contains(t, recorder.Body.String(), "A channel test task is already running or queued")
 }
 
+func TestModelProbeIntervals(t *testing.T) {
+	a := probeTarget{3, "global:glm-5.4"}
+	b := probeTarget{4, a.Model}
+	c := probeTarget{3, "global:step-5"}
+	cfg := probeConfig{Enabled: true, Minutes: 60, Targets: []probeTarget{a, b, c}}
+	state := probeState{Config: cfg, Samples: []probeSample{
+		{probeTarget: a, probePoint: probePoint{Time: 100, OK: false}},
+		{probeTarget: b, probePoint: probePoint{Time: 100, OK: true}},
+	}}
+	require.True(t, cfg.validSchedule())
+	assert.Equal(t, []probeTarget{c}, state.due(3699))
+	assert.Equal(t, cfg.Targets, state.due(3700))
+	state.Config.Intervals = map[string]int{a.key(): 360, b.key(): 30}
+	require.True(t, state.Config.validSchedule())
+	data, err := common.Marshal(state)
+	require.NoError(t, err)
+	var restarted probeState
+	require.NoError(t, common.Unmarshal(data, &restarted))
+	assert.Equal(t, []probeTarget{b, c}, restarted.due(1900))
+	assert.Equal(t, []probeTarget{b, c}, restarted.due(21699))
+	assert.Equal(t, cfg.Targets, restarted.due(21700))
+	restarted.Config.Enabled = false
+	assert.Empty(t, restarted.due(21700))
+	for _, invalid := range []map[string]int{{"9/missing": 120}, {a.key(): 0}, {a.key(): 31}} {
+		cfg.Intervals = invalid
+		assert.False(t, cfg.validSchedule())
+	}
+}
+
 func TestModelProbeStream(t *testing.T) {
+	assert.False(t, probeHasOutput([]byte(`data: {"choices":[{"delta":{"reasoning_content":"thinking"}}]}`)))
 	assert.False(t, probeHasOutput([]byte(`data: {"choices":[{"delta":{"content":""}}]}
 data: [DONE]`)))
 	assert.True(t, probeHasOutput([]byte(`data: {"choices":[{"delta":{"content":"1 2 3"}}]}`)))

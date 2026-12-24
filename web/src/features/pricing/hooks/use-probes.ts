@@ -30,6 +30,7 @@ export type Point = {
 export type Report = {
   models: Record<string, Point[]>
   minutes: number
+  intervals?: Record<string, number>
   now: number
 }
 export function useProbes() {

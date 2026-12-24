@@ -281,8 +281,8 @@ func runChannelTest(ctx context.Context, channel *model.Channel, testUserID int,
 		if !ok {
 			return testResult{localErr: errors.New("unsupported probe endpoint")}
 		}
-		chat.Messages[0].Content = "Count from 1 to 10. Numbers only."
-		chat.MaxTokens = lo.ToPtr(uint(32))
+		chat.Messages[0].Content = "Reply with just the number 7."
+		chat.MaxTokens = lo.ToPtr(uint(128))
 		chat.MaxCompletionTokens = nil
 	}
 
@@ -353,7 +353,9 @@ func runChannelTest(ctx context.Context, channel *model.Channel, testUserID int,
 	//// 创建一个用于日志的 info 副本，移除 ApiKey
 	//logInfo := info
 	//logInfo.ApiKey = ""
-	if probe == nil {
+	if groups := channel.GetGroups(); probe != nil && len(groups) == 1 {
+		info.UsingGroup = groups[0]
+	} else if probe == nil {
 		common.SysLog(common.LogText("testing channel %d with model %s , info %+v ", channel.Id, testModel, info.ToString()))
 	}
 
@@ -577,7 +579,8 @@ func runChannelTest(ctx context.Context, channel *model.Channel, testUserID int,
 		if ctx.Err() != nil {
 			return testResult{localErr: ctx.Err()}
 		}
-		if !probeHasOutput(respBody) {
+		// Reasoning events may precede the answer beyond the log excerpt.
+		if !probeHasOutput(w.Body.Bytes()) {
 			return testResult{localErr: errors.New("no output in probe")}
 		}
 		return testResult{context: c}

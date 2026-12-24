@@ -28,9 +28,44 @@ type probeTarget struct {
 }
 
 type probeConfig struct {
-	Enabled bool          `json:"enabled"`
-	Minutes int           `json:"minutes"`
-	Targets []probeTarget `json:"targets"`
+	Enabled   bool           `json:"enabled"`
+	Minutes   int            `json:"minutes"`
+	Targets   []probeTarget  `json:"targets"`
+	Intervals map[string]int `json:"intervals,omitempty"`
+}
+
+func (t probeTarget) key() string {
+	return fmt.Sprintf("%d/%s", t.Channel, t.Model)
+}
+
+func validProbeMinutes(minutes int) bool {
+	return minutes == 30 || minutes == 60 || minutes == 120 || minutes == 360
+}
+
+func (c probeConfig) minutesFor(t probeTarget) int {
+	if minutes, ok := c.Intervals[t.key()]; ok {
+		return minutes
+	}
+	return c.Minutes
+}
+
+func (c probeConfig) validSchedule() bool {
+	if !validProbeMinutes(c.Minutes) || len(c.Targets) > 100 || (c.Enabled && len(c.Targets) == 0) {
+		return false
+	}
+	selected := make(map[string]bool, len(c.Targets))
+	for _, t := range c.Targets {
+		if selected[t.key()] {
+			return false
+		}
+		selected[t.key()] = true
+	}
+	for key, minutes := range c.Intervals {
+		if !selected[key] || !validProbeMinutes(minutes) {
+			return false
+		}
+	}
+	return true
 }
 
 type probePoint struct {
@@ -52,6 +87,26 @@ type probeSample struct {
 type probeState struct {
 	Config  probeConfig   `json:"config"`
 	Samples []probeSample `json:"samples"`
+}
+
+// Use persisted completion times so a failed check or restart cannot trigger
+// an immediate retry. Each channel has its own clock for the same model.
+func (s probeState) due(now int64) []probeTarget {
+	if !s.Config.Enabled {
+		return nil
+	}
+	last := make(map[probeTarget]int64, len(s.Config.Targets))
+	for _, sample := range s.Samples {
+		last[sample.probeTarget] = max(last[sample.probeTarget], sample.Time)
+	}
+	var due []probeTarget
+	for _, target := range s.Config.Targets {
+		ts, found := last[target]
+		if !found || now-ts >= int64(s.Config.minutesFor(target))*60 {
+			due = append(due, target)
+		}
+	}
+	return due
 }
 
 // The gateway's persistent working directory holds only configuration and
@@ -80,7 +135,7 @@ func (s *probeStore) snapshot() (probeState, error) {
 		s.state = state
 		s.loaded = true
 	}
-	// Published slices are immutable.
+	// Published slices and maps are immutable.
 	return s.state, nil
 }
 
@@ -152,8 +207,7 @@ func probeHasOutput(body []byte) bool {
 		var event struct {
 			Choices []struct {
 				Delta struct {
-					Content   string `json:"content"`
-					Reasoning string `json:"reasoning_content"`
+					Content string `json:"content"`
 				} `json:"delta"`
 			} `json:"choices"`
 		}
@@ -161,7 +215,7 @@ func probeHasOutput(body []byte) bool {
 			continue
 		}
 		for _, choice := range event.Choices {
-			if strings.TrimSpace(choice.Delta.Content) != "" || strings.TrimSpace(choice.Delta.Reasoning) != "" {
+			if strings.TrimSpace(choice.Delta.Content) != "" {
 				return true
 			}
 		}
@@ -226,7 +280,7 @@ func AdminModelProbes(c *gin.Context) {
 
 func SaveModelProbes(c *gin.Context) {
 	var config probeConfig
-	if err := c.ShouldBindJSON(&config); err != nil || (config.Minutes != 30 && config.Minutes != 60) || len(config.Targets) > 100 || (config.Enabled && len(config.Targets) == 0) {
+	if err := c.ShouldBindJSON(&config); err != nil || !config.validSchedule() {
 		common.ApiErrorMsg(c, "Invalid parameters")
 		return
 	}
@@ -239,13 +293,11 @@ func SaveModelProbes(c *gin.Context) {
 		common.ApiError(c, err)
 		return
 	}
-	seen := map[probeTarget]bool{}
 	for _, t := range config.Targets {
-		if seen[t] || !slices.Contains(candidates, t) {
+		if !slices.Contains(candidates, t) {
 			common.ApiErrorMsg(c, "Invalid parameters")
 			return
 		}
-		seen[t] = true
 	}
 	if _, err = probes.save(&config, nil); err != nil {
 		common.ApiError(c, err)
@@ -261,6 +313,7 @@ func PublicModelProbes(c *gin.Context) {
 		return
 	}
 	result := map[string][]probePoint{}
+	intervals := map[string]int{}
 	if state.Config.Enabled {
 		groups := usablePerfMetricGroups(c)
 		visible := map[string]bool{}
@@ -289,6 +342,10 @@ func PublicModelProbes(c *gin.Context) {
 			for _, group := range channel.GetGroups() {
 				if slices.Contains(groups, group) {
 					allowed[t] = true
+					minutes := state.Config.minutesFor(t)
+					if old, ok := intervals[t.Model]; !ok || minutes < old {
+						intervals[t.Model] = minutes
+					}
 					result[t.Model] = []probePoint{}
 					break
 				}
@@ -301,7 +358,7 @@ func PublicModelProbes(c *gin.Context) {
 			}
 		}
 	}
-	common.ApiSuccess(c, gin.H{"minutes": state.Config.Minutes, "models": result, "now": time.Now().Unix()})
+	common.ApiSuccess(c, gin.H{"minutes": state.Config.Minutes, "models": result, "intervals": intervals, "now": time.Now().Unix()})
 }
 
 type modelProbeHandler struct{}
@@ -309,11 +366,27 @@ type modelProbeHandler struct{}
 func (modelProbeHandler) Type() string { return "model_probe" }
 func (modelProbeHandler) Enabled() bool {
 	state, err := probes.snapshot()
-	return err == nil && state.Config.Enabled
+	if err != nil {
+		return false
+	}
+	for _, t := range state.due(time.Now().Unix()) {
+		channel, err := model.CacheGetChannel(t.Channel)
+		if err == nil && canProbe(channel, t.Model) {
+			return true
+		}
+	}
+	return false
 }
+
+func canProbe(channel *model.Channel, name string) bool {
+	return channel != nil && channel.Status == common.ChannelStatusEnabled &&
+		channel.Type == constant.ChannelTypeOpenAI && slices.Contains(channel.GetModels(), name) &&
+		probeTextModel(name) && helper.HasPriceOrRatioEntry(name)
+}
+
 func (modelProbeHandler) Interval() time.Duration {
-	state, _ := probes.snapshot()
-	return time.Duration(max(30, state.Config.Minutes)) * time.Minute
+	// Back off on task errors. Per-target intervals are enforced in due.
+	return time.Minute
 }
 func (modelProbeHandler) NewPayload() any { return nil }
 
@@ -337,7 +410,8 @@ func runModelProbes(ctx context.Context, report func(int, int)) (int, int, error
 		return 0, 0, err
 	}
 	checked, failed := 0, 0
-	for i, target := range state.Config.Targets {
+	due := state.due(time.Now().Unix())
+	for i, target := range due {
 		if ctx.Err() != nil {
 			return checked, failed, ctx.Err()
 		}
@@ -345,11 +419,11 @@ func runModelProbes(ctx context.Context, report func(int, int)) (int, int, error
 		if !current.Config.Enabled {
 			break
 		}
-		if !slices.Contains(current.Config.Targets, target) || !probeTextModel(target.Model) || !helper.HasPriceOrRatioEntry(target.Model) {
+		if !slices.Contains(current.due(time.Now().Unix()), target) {
 			continue
 		}
 		channel, err := model.GetChannelById(target.Channel, true)
-		if err != nil || channel.Status != common.ChannelStatusEnabled || channel.Type != constant.ChannelTypeOpenAI || !slices.Contains(channel.GetModels(), target.Model) {
+		if err != nil || !canProbe(channel, target.Model) {
 			continue
 		}
 		sample := probeSample{probeTarget: target}
@@ -380,8 +454,8 @@ func runModelProbes(ctx context.Context, report func(int, int)) (int, int, error
 				return "Model health alert", fmt.Sprintf("Channel #%d failed three consecutive checks for %s.", target.Channel, target.Model)
 			})
 		}
-		report(i+1, len(state.Config.Targets))
-		if i+1 < len(state.Config.Targets) {
+		report(i+1, len(due))
+		if i+1 < len(due) {
 			select {
 			case <-ctx.Done():
 				return checked, failed, ctx.Err()

@@ -68,7 +68,8 @@ export function ProbeTrend({
   const start = report.now - hours * 3600
   const recent = points.filter((p) => p.ts > start)
   const success = recent.filter((p) => p.ok).length
-  const stale = latest && report.now - latest.ts > report.minutes * 60 * 2
+  const minutes = report.intervals?.[name] ?? report.minutes
+  const stale = latest && report.now - latest.ts > minutes * 60 * 2
   let state = t('Waiting')
   let statusColor = 'bg-amber-400'
   if (stale) state = t('Overdue')
