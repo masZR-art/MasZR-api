@@ -524,6 +524,22 @@ func TestModelProbeIntervals(t *testing.T) {
 	}
 }
 
+func TestModelProbeBudgetIncrease(t *testing.T) {
+	target := probeTarget{5, "global:hy4.1-flash"}
+	cfg := probeConfig{Enabled: true, Minutes: 30, Targets: []probeTarget{target}}
+	sample := probeSample{probeTarget: target, probePoint: probePoint{Time: 100}, Tokens: 128}
+	state := probeState{Config: cfg, Samples: []probeSample{sample}}
+	assert.Equal(t, cfg.Targets, state.due(101))
+	sample.Time = 102
+	sample.Limit = probeTokenLimit(target.Model)
+	state.Samples = append(state.Samples, sample)
+	assert.Empty(t, state.due(103))
+	sample.Tokens = sample.Limit
+	assert.False(t, sample.budgetIncreased())
+	assert.Equal(t, 512, probeTokenLimit("global:hy4flash-free"))
+	assert.Equal(t, 128, probeTokenLimit("global:step-5"))
+}
+
 func TestModelProbeStream(t *testing.T) {
 	assert.False(t, probeHasOutput([]byte(`data: {"choices":[{"delta":{"reasoning_content":"thinking"}}]}`)))
 	assert.False(t, probeHasOutput([]byte(`data: {"choices":[{"delta":{"content":""}}]}

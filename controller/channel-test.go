@@ -282,7 +282,8 @@ func runChannelTest(ctx context.Context, channel *model.Channel, testUserID int,
 			return testResult{localErr: errors.New("unsupported probe endpoint")}
 		}
 		chat.Messages[0].Content = "Reply with just the number 7."
-		chat.MaxTokens = lo.ToPtr(uint(128))
+		probe.Limit = probeTokenLimit(testModel)
+		chat.MaxTokens = lo.ToPtr(uint(probe.Limit))
 		chat.MaxCompletionTokens = nil
 	}
 

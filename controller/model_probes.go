@@ -80,6 +80,7 @@ type probeSample struct {
 	probePoint
 	probeTarget
 	Tokens int `json:"tokens"`
+	Limit  int `json:"limit,omitempty"`
 	Quota  int `json:"quota"`
 	Code   int `json:"code,omitempty"`
 }
@@ -89,20 +90,43 @@ type probeState struct {
 	Samples []probeSample `json:"samples"`
 }
 
-// Use persisted completion times so a failed check or restart cannot trigger
-// an immediate retry. Each channel has its own clock for the same model.
+const defaultProbeLimit = 128
+
+func probeTokenLimit(name string) int {
+	// HY4 Flash can spend the entire short response budget on reasoning.
+	switch strings.TrimPrefix(name, "global:") {
+	case "hy4.1-flash", "hy4flash-free":
+		return 512
+	}
+	return defaultProbeLimit
+}
+
+// Recheck a clipped response once when a larger budget becomes available.
+// Samples recorded before limits were persisted used the default budget.
+func (s probeSample) budgetIncreased() bool {
+	limit := s.Limit
+	if limit == 0 {
+		limit = defaultProbeLimit
+	}
+	return !s.OK && s.Code == 0 && s.Tokens == limit && limit < probeTokenLimit(s.Model)
+}
+
+// Each channel has its own clock for the same model, including after restart.
 func (s probeState) due(now int64) []probeTarget {
 	if !s.Config.Enabled {
 		return nil
 	}
-	last := make(map[probeTarget]int64, len(s.Config.Targets))
-	for _, sample := range s.Samples {
-		last[sample.probeTarget] = max(last[sample.probeTarget], sample.Time)
+	last := make(map[probeTarget]*probeSample, len(s.Config.Targets))
+	for i := range s.Samples {
+		sample := &s.Samples[i]
+		if prev := last[sample.probeTarget]; prev == nil || sample.Time >= prev.Time {
+			last[sample.probeTarget] = sample
+		}
 	}
 	var due []probeTarget
 	for _, target := range s.Config.Targets {
-		ts, found := last[target]
-		if !found || now-ts >= int64(s.Config.minutesFor(target))*60 {
+		sample := last[target]
+		if sample == nil || now-sample.Time >= int64(s.Config.minutesFor(target))*60 || sample.budgetIncreased() {
 			due = append(due, target)
 		}
 	}
