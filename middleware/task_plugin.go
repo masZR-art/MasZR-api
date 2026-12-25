@@ -663,7 +663,7 @@ func PinTaskPluginEndpoint() gin.HandlerFunc {
 			return
 		}
 		if claimedModel != pinnedEndpoint.Model {
-			if rewriteErr := rewriteTaskPluginJSONModel(c, pinnedEndpoint.Model); rewriteErr != nil {
+			if rewriteErr := RewriteJSONModel(c, pinnedEndpoint.Model); rewriteErr != nil {
 				abortWithOpenAiMessage(c, http.StatusBadRequest, "Invalid task protocol request")
 				return
 			}
@@ -1940,7 +1940,7 @@ func PrepareTaskPluginSubmit() gin.HandlerFunc {
 				folded = target.Alias
 			}
 			if folded != "" {
-				if rewriteErr := rewriteTaskPluginJSONModel(c, folded); rewriteErr != nil {
+				if rewriteErr := RewriteJSONModel(c, folded); rewriteErr != nil {
 					c.AbortWithStatusJSON(http.StatusBadRequest, gin.H{"error": gin.H{"message": rewriteErr.Error(), "type": "invalid_request_error"}})
 					return
 				}

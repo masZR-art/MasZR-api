@@ -54,11 +54,23 @@ func maxTokenQuota() int {
 	return quota
 }
 
+func mapTokenModels(limits string, transform func(string) string) string {
+	if limits == "" {
+		return ""
+	}
+	names := strings.Split(limits, ",")
+	for i, name := range names {
+		names[i] = transform(name)
+	}
+	return strings.Join(names, ",")
+}
+
 func buildMaskedTokenResponse(token *model.Token) *tokenResponse {
 	if token == nil {
 		return nil
 	}
 	maskedToken := *token
+	maskedToken.ModelLimits = mapTokenModels(token.ModelLimits, model.PublicModelName)
 	maskedToken.Key = token.GetMaskedKey()
 	autoGroups, err := token.GetAutoGroups()
 	if err != nil {
@@ -260,6 +272,10 @@ func GetTokenUsage(c *gin.Context) {
 		expiredAt = 0
 	}
 
+	publicLimits := make(map[string]bool)
+	for name, allowed := range token.GetModelLimitsMap() {
+		publicLimits[model.PublicModelName(name)] = allowed
+	}
 	data := gin.H{
 		"object":               "token_usage",
 		"name":                 token.Name,
@@ -267,7 +283,7 @@ func GetTokenUsage(c *gin.Context) {
 		"total_used":           token.UsedQuota,
 		"total_available":      token.RemainQuota,
 		"unlimited_quota":      token.UnlimitedQuota,
-		"model_limits":         token.GetModelLimitsMap(),
+		"model_limits":         publicLimits,
 		"model_limits_enabled": token.ModelLimitsEnabled,
 		"expires_at":           expiredAt,
 	}
@@ -357,7 +373,7 @@ func AddToken(c *gin.Context) {
 		RemainQuota:        token.RemainQuota,
 		UnlimitedQuota:     token.UnlimitedQuota,
 		ModelLimitsEnabled: token.ModelLimitsEnabled,
-		ModelLimits:        token.ModelLimits,
+		ModelLimits:        mapTokenModels(token.ModelLimits, model.RouteModelName),
 		AllowIps:           token.AllowIps,
 		Group:              token.Group,
 		CrossGroupRetry:    token.CrossGroupRetry,
@@ -454,7 +470,9 @@ func UpdateToken(c *gin.Context) {
 		cleanToken.RemainQuota = token.RemainQuota
 		cleanToken.UnlimitedQuota = token.UnlimitedQuota
 		cleanToken.ModelLimitsEnabled = token.ModelLimitsEnabled
-		cleanToken.ModelLimits = token.ModelLimits
+		if token.ModelLimits != mapTokenModels(cleanToken.ModelLimits, model.PublicModelName) {
+			cleanToken.ModelLimits = mapTokenModels(token.ModelLimits, model.RouteModelName)
+		}
 		cleanToken.AllowIps = token.AllowIps
 		if request.AllowUserQuotaQuery != nil {
 			cleanToken.AllowUserQuotaQuery = *request.AllowUserQuotaQuery

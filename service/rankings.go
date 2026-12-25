@@ -208,6 +208,18 @@ func buildRankingsSnapshot(config rankingPeriodConfig, now time.Time) (*Rankings
 	vendors := buildRankedVendors(currentTotals, previousTotals, totalTokens, meta, config.hasPrevious)
 	modelHistory := buildModelHistory(currentBuckets, currentTotals, meta, config)
 	vendorHistory := buildVendorShareHistory(currentBuckets, vendors, totalTokens, meta, config)
+	for i := range rankedModels {
+		rankedModels[i].ModelName = model.PublicModelName(rankedModels[i].ModelName)
+	}
+	for i := range vendors {
+		vendors[i].TopModel = model.PublicModelName(vendors[i].TopModel)
+	}
+	for i := range modelHistory.Models {
+		modelHistory.Models[i].Name = model.PublicModelName(modelHistory.Models[i].Name)
+	}
+	for i := range modelHistory.Points {
+		modelHistory.Points[i].Model = model.PublicModelName(modelHistory.Points[i].Model)
+	}
 	movers, droppers := buildRankingMovers(rankedModels)
 
 	return &RankingsResponse{

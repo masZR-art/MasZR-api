@@ -211,7 +211,7 @@ func (s *responsesWSSession) runRequest(state *responsesWSCallState, message []b
 		if outgoing != nil {
 			if err := s.client.SetWriteDeadline(s.clientWriteBudget.Deadline(time.Now(), len(outgoing.body))); err != nil {
 				state.closeCode = websocket.CloseInternalServerErr
-			} else if err := s.client.WriteMessage(outgoing.kind, outgoing.body); err != nil {
+			} else if err := s.client.WriteMessage(outgoing.kind, appmodel.PublicRelayJSON(outgoing.body)); err != nil {
 				state.closeCode = websocket.CloseInternalServerErr
 			}
 		}
@@ -244,7 +244,13 @@ func (s *responsesWSSession) runRequest(state *responsesWSCallState, message []b
 
 func (s *responsesWSSession) runCall(c *gin.Context, state *responsesWSCallState, create responsesWSCreateRequest) (apiErr *types.NewAPIError) {
 	policy := service.RequestPolicy(c)
-	modelName := create.Request.Model
+	modelName := appmodel.RouteModelName(create.Request.Model)
+	if modelName != create.Request.Model {
+		if err := middleware.RewriteJSONModel(c, modelName); err != nil {
+			return newResponsesWSInvalidRequestError(err)
+		}
+		create.Request.Model = modelName
+	}
 	started := time.Now()
 	var info *relaycommon.RelayInfo
 	billingPrepared := false
@@ -874,7 +880,7 @@ func (s *responsesWSSession) writeClient(kind int, message []byte) error {
 	if err := s.client.SetWriteDeadline(s.clientWriteBudget.Deadline(time.Now(), len(message))); err != nil {
 		return err
 	}
-	return s.client.WriteMessage(kind, message)
+	return s.client.WriteMessage(kind, appmodel.PublicRelayJSON(message))
 }
 
 func (s *responsesWSSession) sendError(eventID, streamID string, apiErr *types.NewAPIError) {

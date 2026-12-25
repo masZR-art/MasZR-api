@@ -74,6 +74,9 @@ func GetUserQuotaDates(c *gin.Context) {
 		common.ApiError(c, err)
 		return
 	}
+	for _, date := range dates {
+		date.ModelName = model.PublicModelName(date.ModelName)
+	}
 	c.JSON(http.StatusOK, gin.H{
 		"success": true,
 		"message": "",
@@ -115,6 +118,9 @@ func GetUserFlowQuotaDates(c *gin.Context) {
 	if err != nil {
 		common.ApiError(c, err)
 		return
+	}
+	for _, date := range dates {
+		date.ModelName = model.PublicModelName(date.ModelName)
 	}
 	c.JSON(http.StatusOK, gin.H{
 		"success": true,

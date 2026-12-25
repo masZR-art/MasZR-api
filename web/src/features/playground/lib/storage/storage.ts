@@ -300,7 +300,11 @@ export function loadConfig(): Partial<PlaygroundConfig> {
     const saved = readStoredValue(STORAGE_KEYS.CONFIG)
     if (!saved) return {}
 
-    return playgroundConfigSchema.parse(unwrapStoredValue(saved))
+    const config = playgroundConfigSchema.parse(unwrapStoredValue(saved))
+    if (config.model) {
+      config.model = config.model.replace(/^(global|cn):/i, '')
+    }
+    return config
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error('Failed to load config:', error)

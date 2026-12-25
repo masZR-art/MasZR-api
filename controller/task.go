@@ -59,7 +59,7 @@ func GetTask(c *gin.Context) {
 		"platform":    task.Platform,
 		"status":      task.Status,
 		"progress":    task.Progress,
-		"fail_reason": failReason,
+		"fail_reason": model.PublicModelText(failReason),
 		"created_at":  createdAt,
 		"finished_at": task.FinishTime,
 	})
@@ -459,6 +459,14 @@ func tasksToDto(tasks []*model.Task, fillUser bool, viewerRole int) []*dto.TaskD
 			}
 		}
 		item := relay.TaskModel2Dto(task)
+		if viewerRole < common.RoleAdminUser {
+			props := task.Properties
+			props.OriginModelName = model.PublicModelName(props.OriginModelName)
+			props.UpstreamModelName = model.PublicModelName(props.UpstreamModelName)
+			item.Properties = props
+			item.FailReason = model.PublicModelText(item.FailReason)
+			item.Data = model.PublicRelayJSON(item.Data)
+		}
 		item.LegacyVideoAvailable = legacyVideoAvailable(task)
 		item.ResultDiscarded = task.PrivateData.ResultDiscarded
 		if task.Status == model.TaskStatusSuccess {

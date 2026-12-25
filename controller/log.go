@@ -29,6 +29,9 @@ func logFilterFromQuery(c *gin.Context, admin bool) model.LogFilter {
 		RequestId:         c.Query("request_id"),
 		UpstreamRequestId: c.Query("upstream_request_id"),
 	}
+	if !admin {
+		filter.ModelName = model.RouteModelName(filter.ModelName)
+	}
 	if admin {
 		filter.Username = c.Query("username")
 		filter.Channel, _ = strconv.Atoi(c.Query("channel"))
@@ -238,7 +241,7 @@ func GetLogsSelfStat(c *gin.Context) {
 	modelName := c.Query("model_name")
 	channel, _ := strconv.Atoi(c.Query("channel"))
 	group := c.Query("group")
-	stat, err := model.SumUserUsedQuota(c.GetInt("id"), startTimestamp, endTimestamp, modelName, tokenName, channel, group)
+	stat, err := model.SumUserUsedQuota(c.GetInt("id"), startTimestamp, endTimestamp, model.RouteModelName(modelName), tokenName, channel, group)
 	if err != nil {
 		common.ApiError(c, err)
 		return

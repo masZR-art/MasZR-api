@@ -277,6 +277,7 @@ func ListModels(c *gin.Context, modelType int) {
 		return
 	}
 	ownerGroups := groups.ownerGroups
+	model.GetPricing()
 	models := service.GetGroupsEnabledModels(ownerGroups)
 	for _, modelName := range models {
 		if !policy.allows(modelName) {
@@ -291,7 +292,9 @@ func ListModels(c *gin.Context, modelType int) {
 	}
 	userOpenAiModels := make([]dto.OpenAIModels, 0, len(userModelNames))
 	for _, modelName := range userModelNames {
-		userOpenAiModels = append(userOpenAiModels, buildOpenAIModel(modelName, ownerByModel))
+		entry := buildOpenAIModel(modelName, ownerByModel)
+		entry.Id = model.PublicModelName(modelName)
+		userOpenAiModels = append(userOpenAiModels, entry)
 	}
 
 	switch modelType {
@@ -369,8 +372,19 @@ func EnabledListModels(c *gin.Context) {
 }
 
 func RetrieveModel(c *gin.Context, modelType int) {
-	modelId := c.Param("model")
-	if aiModel, ok := openAIModelsMap[modelId]; ok {
+	model.GetPricing()
+	modelId := model.PublicModelName(c.Param("model"))
+	route := model.RouteModelName(modelId)
+	aiModel, ok := openAIModelsMap[modelId]
+	if route != modelId {
+		groups, err := getModelListGroups(c)
+		ok = err == nil && requestModelListPolicy(c).allows(route) && slices.Contains(service.GetGroupsEnabledModels(groups.ownerGroups), route)
+		if ok {
+			aiModel = buildOpenAIModel(route, getPreferredModelOwners([]string{route}, groups.ownerGroups))
+			aiModel.Id = modelId
+		}
+	}
+	if ok {
 		switch modelType {
 		case constant.ChannelTypeAnthropic:
 			c.JSON(200, dto.AnthropicModel{

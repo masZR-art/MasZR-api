@@ -493,6 +493,23 @@ func updatePricing() {
 	}
 	modelEnableGroupsLock.Unlock()
 
+	// Keep a paused regional model's spelling reserved. A temporary outage
+	// must not redirect existing clients to a different region or price.
+	for _, meta := range allMeta {
+		if meta.NameRule == NameRuleExact && unqualifiedModel(meta.ModelName) != meta.ModelName {
+			names = append(names, meta.ModelName)
+		}
+	}
+	if common.MemoryCacheEnabled {
+		channelSyncLock.RLock()
+		for _, channel := range channelsIDM {
+			if channel != nil && channel.Status != common.ChannelStatusEnabled {
+				names = append(names, channel.GetModels()...)
+			}
+		}
+		channelSyncLock.RUnlock()
+	}
+	publishModelNames(names)
 	lastGetPricingTime = time.Now()
 }
 

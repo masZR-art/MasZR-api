@@ -461,7 +461,7 @@ func TestTaskPluginModelRewriteKeepsBorrowedBodies(t *testing.T) {
 			contexts := []jsplugin.RouteRequestContext{request}
 			models := []string{"original", "first-channel", "retry-channel"}
 			for _, model := range models[1:] {
-				require.NoError(t, rewriteTaskPluginJSONModel(c, model))
+				require.NoError(t, RewriteJSONModel(c, model))
 				request, err := buildTaskPluginRouteRequest(c)
 				require.NoError(t, err)
 				contexts = append(contexts, request)

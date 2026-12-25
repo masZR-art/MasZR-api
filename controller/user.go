@@ -662,10 +662,15 @@ func GetUserModels(c *gin.Context) {
 			groupsToQuery = []string{group}
 		}
 	}
+	model.GetPricing()
+	names := service.GetGroupsEnabledModels(groupsToQuery)
+	for i, name := range names {
+		names[i] = model.PublicModelName(name)
+	}
 	c.JSON(http.StatusOK, gin.H{
 		"success": true,
 		"message": "",
-		"data":    service.GetGroupsEnabledModels(groupsToQuery),
+		"data":    names,
 	})
 }
 

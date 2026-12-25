@@ -137,10 +137,19 @@ func FormatRootLogs(logs []*Log) {
 }
 
 func (log *Log) formatForViewer(visibility logOtherVisibility) {
+	if visibility == logOtherVisibilityUser {
+		log.ModelName = PublicModelName(log.ModelName)
+		log.Content = PublicModelText(log.Content)
+	}
 	if log.Type == LogTypeError || log.Type == LogTypeRefund {
 		log.Content = common.PublicErrorText(log.Content)
 	}
-	log.Other = common.PublicErrorFieldsJSON(formatLogOtherJSON(log.Other, visibility))
+	other := formatLogOtherJSON(log.Other, visibility)
+	if visibility == logOtherVisibilityUser {
+		log.Other = common.ProjectErrorFieldsJSON(other, PublicModelText)
+	} else {
+		log.Other = common.PublicErrorFieldsJSON(other)
+	}
 }
 
 func GetLogByTokenId(tokenId int) (logs []*Log, err error) {

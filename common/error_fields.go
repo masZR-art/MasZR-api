@@ -11,6 +11,12 @@ import (
 // PublicErrorFieldsJSON protects diagnostic fields in stored records. Keep
 // other fields byte-for-byte, including configured URLs and large integers.
 func PublicErrorFieldsJSON(raw string) string {
+	return ProjectErrorFieldsJSON(raw, nil)
+}
+
+// ProjectErrorFieldsJSON optionally maps internal model identifiers in user
+// diagnostics and model fields without rewriting unrelated JSON strings.
+func ProjectErrorFieldsJSON(raw string, projectModels func(string) string) string {
 	if raw == "" {
 		return raw
 	}
@@ -38,6 +44,8 @@ func PublicErrorFieldsJSON(raw string) string {
 					"last_error", "lasterror", "error_description", "reason", "fail_reason", "failreason",
 					"status_reason", "reject_reason", "message", "detail", "description", "content_parts":
 					visit(child, true)
+				case "model", "model_name", "origin_model_name", "upstream_model_name", "billing_model", "billing_model_name", "response_model":
+					visit(child, diagnostic || projectModels != nil)
 				case "address", "host", "hostname", "ip", "port", "url", "endpoint":
 					// A transport error can be the object itself, with the
 					// connection coordinates alongside its message.
@@ -59,7 +67,11 @@ func PublicErrorFieldsJSON(raw string) string {
 			})
 		case gjson.String:
 			if diagnostic {
-				if public := PublicErrorText(value.Str); public != value.Str {
+				public := PublicErrorText(value.Str)
+				if projectModels != nil {
+					public = projectModels(public)
+				}
+				if public != value.Str {
 					replace(value, strconv.Quote(public))
 				}
 			}

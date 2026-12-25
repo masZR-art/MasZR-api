@@ -94,7 +94,7 @@ const defaultProbeLimit = 128
 
 func probeTokenLimit(name string) int {
 	// HY4 Flash can spend the entire short response budget on reasoning.
-	switch strings.TrimPrefix(name, "global:") {
+	switch strings.TrimPrefix(strings.TrimPrefix(name, "global:"), "cn:") {
 	case "hy4.1-flash", "hy4flash-free":
 		return 512
 	}
@@ -367,10 +367,11 @@ func PublicModelProbes(c *gin.Context) {
 				if slices.Contains(groups, group) {
 					allowed[t] = true
 					minutes := state.Config.minutesFor(t)
-					if old, ok := intervals[t.Model]; !ok || minutes < old {
-						intervals[t.Model] = minutes
+					name := model.PublicModelName(t.Model)
+					if old, ok := intervals[name]; !ok || minutes < old {
+						intervals[name] = minutes
 					}
-					result[t.Model] = []probePoint{}
+					result[name] = []probePoint{}
 					break
 				}
 			}
@@ -378,7 +379,8 @@ func PublicModelProbes(c *gin.Context) {
 		cutoff := time.Now().Unix() - probeWeek
 		for _, s := range state.Samples {
 			if s.Time > cutoff && allowed[s.probeTarget] {
-				result[s.Model] = append(result[s.Model], s.probePoint)
+				name := model.PublicModelName(s.Model)
+				result[name] = append(result[name], s.probePoint)
 			}
 		}
 	}

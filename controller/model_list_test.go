@@ -11,9 +11,13 @@ import (
 
 	"github.com/QuantumNous/new-api/common"
 	"github.com/QuantumNous/new-api/constant"
+	"github.com/QuantumNous/new-api/i18n"
+	"github.com/QuantumNous/new-api/middleware"
 	"github.com/QuantumNous/new-api/model"
 	perfmetrics "github.com/QuantumNous/new-api/pkg/perf_metrics"
+	"github.com/QuantumNous/new-api/relay/helper"
 	"github.com/QuantumNous/new-api/relaykit/dto"
+	"github.com/QuantumNous/new-api/service"
 	"github.com/QuantumNous/new-api/setting"
 	"github.com/QuantumNous/new-api/setting/config"
 	"github.com/QuantumNous/new-api/setting/operation_setting"
@@ -444,6 +448,111 @@ func TestGetUserModelsExpandsAutoGroupsInConfiguredOrder(t *testing.T) {
 	require.Len(t, models, 3)
 	assert.ElementsMatch(t, []string{"zz-vip-model", "zz-shared-model"}, models[:2])
 	assert.Equal(t, "zz-default-model", models[2])
+}
+
+func TestRegionalModelPublicIDs(t *testing.T) {
+	require.NoError(t, i18n.Init())
+	withSelfUseModeEnabled(t)
+	db := setupModelListControllerTestDB(t)
+	cache := common.MemoryCacheEnabled
+	common.MemoryCacheEnabled = false
+	t.Cleanup(func() {
+		common.MemoryCacheEnabled = cache
+		model.InvalidatePricingCache()
+	})
+	require.NoError(t, db.AutoMigrate(&model.QuotaData{}, &model.Log{}))
+	require.NoError(t, db.Create(&model.Model{ModelName: "global:paused", NameRule: model.NameRuleExact}).Error)
+	channel := &model.Channel{
+		Group: "default", Type: constant.ChannelTypeOpenAI, Key: "test",
+		Models: "global:glm-5.4,cn:glm-5.4,cn:hy4,other,global:other,cn:paused",
+		Status: common.ChannelStatusEnabled,
+	}
+	require.NoError(t, db.Create(channel).Error)
+	require.NoError(t, channel.AddAbilities(db))
+	model.InvalidatePricingCache()
+	originalGroups := setting.UserUsableGroups2JSONString()
+	t.Cleanup(func() { require.NoError(t, setting.UpdateUserUsableGroupsByJSONString(originalGroups)) })
+	require.NoError(t, setting.UpdateUserUsableGroupsByJSONString(`{"default":"Public"}`))
+	catalog := pricingByModelName(modelSquareData[[]model.Pricing](t, GetPricing, "/api/pricing", "default"))
+	for public, route := range map[string]string{
+		"glm-5.4":   "global:glm-5.4",
+		"glm-5.4-2": "cn:glm-5.4",
+		"hy4":       "cn:hy4",
+		"other":     "other",
+		"other-2":   "global:other",
+		"paused-2":  "cn:paused",
+	} {
+		require.Contains(t, catalog, public)
+		require.Equal(t, route, model.RouteModelName(public))
+		require.Equal(t, public, model.PublicModelName(route))
+		require.Contains(t, pricingByModelName(model.GetPricing()), route)
+	}
+	require.NotContains(t, catalog, "paused")
+	require.NoError(t, db.Create(&model.Log{
+		UserId: 7, ModelName: "cn:glm-5.4", Type: model.LogTypeError, Content: "failed cn:glm-5.4",
+		Other: `{"upstream_model_name":"cn:glm-5.4","message":"unknown global:glm-5.4","url":"https://example.com/cn:hy4","admin_info":{"raw":"global:glm-5.4"}}`,
+	}).Error)
+	logs, _, err := model.GetUserLogs(7, model.LogFilter{}, 0, 10)
+	require.NoError(t, err)
+	require.Len(t, logs, 1)
+	require.Equal(t, "glm-5.4-2", logs[0].ModelName)
+	require.Equal(t, "failed glm-5.4-2", logs[0].Content)
+	require.JSONEq(t, `{"upstream_model_name":"glm-5.4-2","message":"unknown glm-5.4","url":"https://example.com/cn:hy4"}`, logs[0].Other)
+	token := &model.Token{ModelLimits: "global:glm-5.4", ModelLimitsEnabled: true}
+	masked := buildMaskedTokenResponse(token)
+	require.Equal(t, "glm-5.4", masked.ModelLimits)
+	require.Equal(t, token.ModelLimits, mapTokenModels(masked.ModelLimits, model.RouteModelName))
+	setup := func(c *gin.Context) {
+		common.SetContextKey(c, constant.ContextKeyUserGroup, "default")
+		common.SetContextKey(c, constant.ContextKeyUsingGroup, "default")
+		common.SetContextKey(c, constant.ContextKeyTokenModelLimitEnabled, true)
+		common.SetContextKey(c, constant.ContextKeyTokenModelLimit, token.GetModelLimitsMap())
+	}
+	rec := httptest.NewRecorder()
+	ctx, _ := gin.CreateTestContext(rec)
+	ctx.Request = httptest.NewRequest(http.MethodGet, "/v1/models", nil)
+	setup(ctx)
+	ListModels(ctx, constant.ChannelTypeOpenAI)
+	require.Equal(t, map[string]struct{}{"glm-5.4": {}}, decodeListModelsResponse(t, rec))
+
+	engine := gin.New()
+	engine.POST("/v1/chat/completions", middleware.BodyStorageCleanup(), setup, middleware.Distribute(), func(c *gin.Context) {
+		require.Equal(t, "global:glm-5.4", c.GetString("original_model"))
+		var body map[string]string
+		require.NoError(t, common.UnmarshalBodyReusable(c, &body))
+		require.Equal(t, "global:glm-5.4", body["model"])
+		require.Equal(t, "cn:hy4", body["prompt"])
+		payload := `{"model":"global:glm-5.4","content":"cn:hy4","id":9007199254740993}`
+		if c.Query("stream") == "true" {
+			helper.SetEventStreamHeaders(c)
+			require.NoError(t, helper.StringData(c, payload))
+			helper.Done(c)
+			return
+		}
+		service.IOCopyBytesGracefully(c, nil, []byte(payload))
+	})
+	for _, name := range []string{"glm-5.4", "global:glm-5.4", "glm-5.4-2", "cn:glm-5.4"} {
+		for _, stream := range []bool{false, true} {
+			path := fmt.Sprintf("/v1/chat/completions?stream=%t", stream)
+			req := httptest.NewRequest("POST", path, strings.NewReader(fmt.Sprintf(`{"model":%q,"prompt":"cn:hy4"}`, name)))
+			req.Header.Set("Content-Type", "application/json")
+			w := httptest.NewRecorder()
+			engine.ServeHTTP(w, req)
+			require.NotContains(t, w.Body.String(), "global:")
+			if name == "glm-5.4-2" || name == "cn:glm-5.4" {
+				require.Equal(t, http.StatusForbidden, w.Code)
+				require.NotContains(t, w.Body.String(), "cn:")
+				continue
+			}
+			require.Equal(t, http.StatusOK, w.Code, w.Body.String())
+			require.Contains(t, w.Body.String(), `{"model":"glm-5.4","content":"cn:hy4","id":9007199254740993}`)
+			if stream {
+				require.Contains(t, w.Body.String(), "data: [DONE]")
+			}
+		}
+	}
+	require.JSONEq(t, `{"response":{"model":"glm-5.4-2"},"error":{"message":"unknown hy4"},"delta":"cn:hy4"}`,
+		string(model.PublicRelayJSON([]byte(`{"response":{"model":"cn:glm-5.4"},"error":{"message":"unknown cn:hy4"},"delta":"cn:hy4"}`))))
 }
 
 func TestListModelsIncludesTieredBillingModel(t *testing.T) {
