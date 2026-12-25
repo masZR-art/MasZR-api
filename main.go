@@ -139,6 +139,7 @@ func main() {
 		service.RegisterSyncTopic(model.SyncTopicSubscriptionPlans, func(context.Context) error { return model.PurgeSubscriptionPlanCache() })
 	}
 	service.StartNodeSync()
+	controller.StartAlipay()
 
 	// 热更新配置
 	go model.SyncOptions(common.SyncFrequency)

@@ -99,6 +99,7 @@ func GetTopUpInfo(c *gin.Context) {
 	}
 
 	data := gin.H{
+		"alipay_direct":                    alipayOptions(c.GetInt("id")),
 		"enable_online_topup":              isEpayTopUpEnabled(),
 		"enable_stripe_topup":              isStripeTopUpEnabled(),
 		"enable_creem_topup":               isCreemTopUpEnabled(),
@@ -172,6 +173,10 @@ func epayCallbackPartnerMatches(client *epay.Client, params map[string]string) b
 }
 
 func getPayMoney(amount int64, group string) float64 {
+	return topUpPrice(amount, group).InexactFloat64()
+}
+
+func topUpPrice(amount int64, group string) decimal.Decimal {
 	dAmount := decimal.NewFromInt(amount)
 	// 充值金额以“展示类型”为准：
 	// - USD/CNY: 前端传 amount 为金额单位；TOKENS: 前端传 tokens，需要换成 USD 金额
@@ -198,7 +203,7 @@ func getPayMoney(amount int64, group string) float64 {
 
 	payMoney := dAmount.Mul(dPrice).Mul(dTopupGroupRatio).Mul(dDiscount)
 
-	return payMoney.InexactFloat64()
+	return payMoney
 }
 
 func getMinTopup() int64 {

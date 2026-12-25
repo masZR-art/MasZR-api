@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Gift, ExternalLink, Loader2, Receipt, WalletCards } from 'lucide-react'
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -51,6 +51,7 @@ import type {
   CreemProduct,
   WaffoPayMethod,
 } from '../types'
+import { AlipayCheckout } from './alipay-checkout'
 import { CreemProductsSection } from './creem-products-section'
 
 interface RechargeFormCardProps {
@@ -113,17 +114,10 @@ export function RechargeFormCard({
   enableWaffoPancakeTopup,
 }: RechargeFormCardProps) {
   const { t } = useTranslation()
-  const [localAmount, setLocalAmount] = useState(topupAmount.toString())
-
-  useEffect(() => {
-    // Empty string must survive, otherwise the field can never be cleared
-    setLocalAmount((prev) =>
-      prev === '' && topupAmount === 0 ? prev : topupAmount.toString()
-    )
-  }, [topupAmount])
-
+  const [cleared, setCleared] = useState(false)
+  const localAmount = cleared && topupAmount === 0 ? '' : topupAmount.toString()
   const handleAmountChange = (value: string) => {
-    setLocalAmount(value)
+    setCleared(value === '')
     const numValue = Number.parseInt(value) || 0
     if (numValue >= 0) {
       onTopupAmountChange(numValue)
@@ -196,8 +190,12 @@ export function RechargeFormCard({
 
   return (
     <TitledCard
-      title={t('Add Funds')}
-      description={t('Choose an amount and payment method')}
+      title={t('Recharge')}
+      description={
+        topupInfo?.alipay_direct
+          ? t('Select the credit you want. Alipay charges in CNY.')
+          : t('Choose an amount and payment method')
+      }
       icon={<WalletCards className='h-4 w-4' />}
       iconTone='success'
       disableHoverEffect
@@ -216,8 +214,11 @@ export function RechargeFormCard({
       }
       contentClassName='space-y-4 sm:space-y-6'
     >
+      {topupInfo?.alipay_direct && (
+        <AlipayCheckout config={topupInfo.alipay_direct} />
+      )}
       {/* Online Topup Section */}
-      {hasAnyTopup ? (
+      {hasAnyTopup && (
         <div className='space-y-4 sm:space-y-6'>
           {hasConfigurableTopup && (
             <>
@@ -487,7 +488,8 @@ export function RechargeFormCard({
             </>
           )}
         </div>
-      ) : (
+      )}
+      {!hasAnyTopup && !topupInfo?.alipay_direct && (
         <Alert>
           <AlertDescription>
             {t(
@@ -531,13 +533,18 @@ export function RechargeFormCard({
             <Input
               id='redemption-code'
               value={redemptionCode}
-              onChange={(e) => onRedemptionCodeChange(e.target.value)}
+              onChange={(e) => onRedemptionCodeChange(e.target.value.trim())}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !redeeming && redemptionCode.trim()) {
+                  onRedeem()
+                }
+              }}
               placeholder={t('Enter your redemption code')}
               className='h-9 min-w-0'
             />
             <Button
               onClick={onRedeem}
-              disabled={redeeming}
+              disabled={redeeming || !redemptionCode.trim()}
               variant='outline'
               className='h-9 px-4'
             >

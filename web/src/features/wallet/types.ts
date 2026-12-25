@@ -119,7 +119,17 @@ export interface WaffoPayMethod {
 /**
  * Topup configuration information
  */
+export interface AlipayQuote {
+  amount: number
+  quota: number
+  price: string
+}
+export interface AlipayConfig {
+  minimum: number
+  options: AlipayQuote[]
+}
 export interface TopupInfo {
+  alipay_direct?: AlipayConfig | null
   /** Whether online topup is enabled */
   enable_online_topup: boolean
   /** Whether Stripe topup is enabled */
@@ -253,6 +263,7 @@ export type TopupStatus = 'success' | 'pending' | 'expired'
  * Topup billing record
  */
 export interface TopupRecord {
+  payment_provider?: string
   /** Record ID */
   id: number
   /** User ID */

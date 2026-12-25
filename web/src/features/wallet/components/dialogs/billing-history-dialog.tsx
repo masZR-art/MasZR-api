@@ -19,6 +19,7 @@ For commercial licensing, please contact support@quantumnous.com
 import { Search, Copy, Check, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
 
 import { Dialog } from '@/components/dialog'
 import { StatusBadge } from '@/components/status-badge'
@@ -48,6 +49,7 @@ import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard'
 import { formatCurrencyFromUSD } from '@/lib/currency'
 import { formatNumber } from '@/lib/format'
 
+import { queryAlipay } from '../../api'
 import { useBillingHistory } from '../../hooks/use-billing-history'
 import {
   getStatusConfig,
@@ -56,16 +58,19 @@ import {
 } from '../../lib/billing'
 
 interface BillingHistoryDialogProps {
+  onPaid?: () => Promise<void>
   open: boolean
   onOpenChange: (open: boolean) => void
 }
 
 export function BillingHistoryDialog({
+  onPaid,
   open,
   onOpenChange,
 }: BillingHistoryDialogProps) {
   const { t } = useTranslation()
   const {
+    refresh,
     records,
     total,
     page,
@@ -85,6 +90,26 @@ export function BillingHistoryDialog({
 
   const totalPages = Math.ceil(total / pageSize)
 
+  const [checking, setChecking] = useState(false)
+  const verify = async (order: string) => {
+    setChecking(true)
+    try {
+      const status = await queryAlipay(order)
+      if (status === 'success') {
+        toast.success(t('Payment received'))
+        await onPaid?.()
+      } else {
+        toast.info(
+          status === 'expired' ? t('Expired') : t('Waiting for payment')
+        )
+      }
+      await refresh()
+    } catch {
+      toast.error(t('Failed to query payment status'))
+    } finally {
+      setChecking(false)
+    }
+  }
   const handleConfirmComplete = async () => {
     if (confirmTradeNo) {
       const success = await handleCompleteOrder(confirmTradeNo)
@@ -260,24 +285,41 @@ export function BillingHistoryDialog({
                             {t('Payment')}
                           </Label>
                           <div className='text-sm font-semibold text-red-600'>
-                            {formatNumber(record.money)}
+                            {record.payment_provider === 'alipay_direct'
+                              ? `¥${record.money.toFixed(2)}`
+                              : formatNumber(record.money)}
                           </div>
                         </div>
                       </div>
 
                       {/* Admin Actions */}
-                      {isAdmin && record.status === 'pending' && (
-                        <div className='mt-4 flex justify-end'>
-                          <Button
-                            size='sm'
-                            variant='outline'
-                            onClick={() => setConfirmTradeNo(record.trade_no)}
-                            disabled={completing}
-                          >
-                            {t('Complete Order')}
-                          </Button>
-                        </div>
-                      )}
+                      {record.payment_provider === 'alipay_direct' &&
+                        record.status === 'pending' && (
+                          <div className='mt-4 flex justify-end'>
+                            <Button
+                              size='sm'
+                              variant='outline'
+                              disabled={checking}
+                              onClick={() => verify(record.trade_no)}
+                            >
+                              {t('Check payment')}
+                            </Button>
+                          </div>
+                        )}
+                      {isAdmin &&
+                        record.payment_provider !== 'alipay_direct' &&
+                        record.status === 'pending' && (
+                          <div className='mt-4 flex justify-end'>
+                            <Button
+                              size='sm'
+                              variant='outline'
+                              onClick={() => setConfirmTradeNo(record.trade_no)}
+                              disabled={completing}
+                            >
+                              {t('Complete Order')}
+                            </Button>
+                          </div>
+                        )}
                     </div>
                   )
                 })}

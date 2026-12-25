@@ -19,6 +19,7 @@ For commercial licensing, please contact support@quantumnous.com
 import { api } from '@/lib/api'
 
 import type {
+  AlipayQuote,
   RedemptionRequest,
   PaymentRequest,
   AmountRequest,
@@ -245,4 +246,27 @@ export async function completeOrder(
 ): Promise<ApiResponse> {
   const res = await api.post('/api/user/topup/complete', request)
   return res.data
+}
+
+export async function getAlipayQuote(amount: number): Promise<AlipayQuote> {
+  const res = await api.post('/api/user/alipay/quote', { amount })
+  if (!res.data.success) throw new Error('Invalid quote')
+  return res.data.data
+}
+export async function startAlipay(
+  quote: AlipayQuote,
+  mobile: boolean
+): Promise<{ gateway: string; order: string; fields: Record<string, string> }> {
+  const res = await api.post('/api/user/alipay/pay', {
+    amount: quote.amount,
+    price: quote.price,
+    mobile,
+  })
+  if (!res.data.success) throw new Error('Payment failed')
+  return res.data.data
+}
+export async function queryAlipay(order: string): Promise<string> {
+  const res = await api.post('/api/user/alipay/status', { order })
+  if (!res.data.success) throw new Error('Query failed')
+  return res.data.data.status
 }
