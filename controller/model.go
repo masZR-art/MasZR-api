@@ -297,6 +297,12 @@ func ListModels(c *gin.Context, modelType int) {
 		userOpenAiModels = append(userOpenAiModels, entry)
 	}
 
+	if modelType == constant.ChannelTypeOpenAI && c.Query("format") == "codex" {
+		c.Header("Cache-Control", "private, no-store")
+		c.JSON(http.StatusOK, gin.H{"models": codexCatalog(userOpenAiModels)})
+		return
+	}
+
 	switch modelType {
 	case constant.ChannelTypeAnthropic:
 		useranthropicModels := make([]dto.AnthropicModel, len(userOpenAiModels))

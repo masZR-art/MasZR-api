@@ -1,0 +1,1279 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="MasZR AI 开发文档。从创建密钥到发起第一次对话，了解模型分组、客户端接入、流式响应与用量管理。"
+    />
+    <title>快速开始 · MasZR AI 开发文档</title>
+    <link rel="icon" href="/assets/MasZR-favicon.ico" />
+    <link rel="stylesheet" href="/docs.css?v=3" />
+    <script defer src="/docs.js?v=4"></script>
+  </head>
+  <body>
+    <a class="skip" href="#content">跳到正文</a>
+    <header>
+      <div class="bar">
+        <button
+          id="menu"
+          aria-label="文档目录"
+          aria-expanded="false"
+          aria-controls="chapters"
+          data-icon="menu"
+        ></button>
+        <a class="brand" href="#start"
+          ><img src="/assets/MasZR-logo-384.png" width="35" height="35" alt="" />MasZR AI<span
+            >开发文档</span
+          ></a
+        >
+        <nav aria-label="主导航">
+          <a href="#start">使用指南</a><a href="#request">API 参考</a
+          ><a href="https://ai.maszr.space/pricing">模型广场<i data-icon="external"></i></a>
+        </nav>
+        <button aria-label="搜索文档" id="search" data-icon="search">
+          <span>搜索文档</span><kbd>Ctrl K</kbd>
+        </button>
+        <button id="theme" aria-label="切换明暗主题"></button>
+        <a class="console" href="https://ai.maszr.space/dashboard/overview"
+          >控制台<i data-icon="external"></i
+        ></a>
+      </div>
+    </header>
+    <div class="shell">
+      <button id="shade" aria-label="收起目录" hidden></button>
+      <aside id="chapters" aria-label="文档目录">
+        <nav>
+          <h3>入门指南</h3>
+          <a href="#start" data-icon="rocket">快速开始</a>
+          <a href="#keys" data-icon="key">账号与 API 密钥</a>
+          <a href="#groups" data-icon="layers">模型与分组</a>
+          <h3>客户端接入</h3>
+          <a href="#clients" data-icon="desktop">选择接入方式</a>
+          <a href="#cherry" data-icon="chat">Cherry Studio</a>
+          <a href="#codex-desktop" data-icon="desktop">Codex 桌面版</a>
+          <a href="#magpie" data-icon="rocket">Magpie</a>
+          <a href="#ccswitch" data-icon="layers">CC Switch</a>
+          <a href="#cockpit" data-icon="box">Cockpit Tools</a>
+          <a href="#generic" data-icon="desktop">其他客户端</a>
+          <h3>终端直连</h3>
+          <a href="#codex" data-icon="wave">Codex CLI</a>
+          <a href="#claude" data-icon="key">Claude Code</a>
+          <h3>API 参考</h3>
+          <a href="#request" data-icon="rocket">首次 API 调用</a>
+          <a href="#models" data-icon="box">查询模型</a>
+          <a href="#chat" data-icon="chat">对话补全</a>
+          <a href="#stream" data-icon="wave">流式响应</a>
+          <h3>使用与支持</h3>
+          <a href="#usage" data-icon="chart">额度与用量</a>
+          <a href="#studio" data-icon="photo">生图站进度</a>
+          <a href="#errors" data-icon="help">常见问题</a>
+        </nav>
+        <a href="https://ai.maszr.space" data-icon="home">返回主站<i data-icon="external"></i></a>
+      </aside>
+      <main tabindex="-1" id="content">
+        <div class="crumb"></div>
+        <article id="start">
+          <div class="hero">
+            <h1>接入 MasZR AI</h1>
+            <p>从网页聊天到编程助手，选一种方式开始。</p>
+            <div class="actions">
+              <a class="primary" href="#clients">选择接入方式<i data-icon="arrow"></i></a>
+              <a class="secondary" href="https://ai.maszr.space/playground"
+                >打开游乐场<i data-icon="external"></i
+              ></a>
+            </div>
+          </div>
+          <h2>第一次使用</h2>
+          <div class="paths">
+            <a href="https://ai.maszr.space/playground"
+              ><i data-icon="chat"></i
+              ><span><strong>想先聊两句</strong><small>登录后在游乐场直接提问</small></span
+              ><i data-icon="arrow"></i></a
+            ><a href="#clients"
+              ><i data-icon="desktop"></i
+              ><span><strong>想接入软件</strong><small>选工具，看对应的安装教程</small></span
+              ><i data-icon="arrow"></i></a
+            ><a href="#keys"
+              ><i data-icon="key"></i
+              ><span><strong>找不到密钥</strong><small>跟着界面创建并复制密钥</small></span
+              ><i data-icon="arrow"></i></a
+            ><a href="#request"
+              ><i data-icon="wave"></i
+              ><span><strong>想用代码调用</strong><small>查看四种语言的示例</small></span
+              ><i data-icon="arrow"></i
+            ></a>
+          </div>
+          <h2>先在网页里试一次</h2>
+          <ol>
+            <li>
+              <a href="https://ai.maszr.space/sign-up" target="_blank" rel="noopener noreferrer"
+                >注册账号<i data-icon="external"></i></a
+              >，完成邮箱验证并登录。已有账号可直接登录。
+            </li>
+            <li>
+              打开<a href="https://ai.maszr.space/playground">游乐场</a>，选择免费分组和 DeepSeek
+              V4.1 Flash。
+            </li>
+            <li>输入「你好」，点击发送。收到回答后，就可以继续在网页里使用了。</li>
+          </ol>
+          <h2>在自己的电脑上使用</h2>
+          <p>
+            聊天软件需要一把 API
+            密钥。它相当于软件调用你账户额度的凭证，请保存在自己的设备上。第一次用建议从
+            <a href="#cherry">Cherry Studio</a> 开始。想让 AI 帮你写代码，可以从
+            <a href="#codex-desktop">Codex 桌面版图文教程</a> 或 <a href="#magpie">Magpie</a> 开始。
+          </p>
+        </article>
+        <article id="keys" hidden>
+          <h1>账号与 API 密钥</h1>
+          <p>账号用于登录控制台，API 密钥用于授权应用发起请求。可以为每个项目单独创建一把密钥。</p>
+          <h2>注册与验证</h2>
+          <p>
+            进入<a href="https://ai.maszr.space/sign-up">注册页</a
+            >，填写账号信息，按页面提示完成人机验证并获取邮件验证码。收件箱里没有邮件时，先核对地址和垃圾邮件文件夹，再按页面倒计时重试。
+          </p>
+          <h2>创建密钥</h2>
+          <p>
+            在<a href="https://ai.maszr.space/keys">控制台 → API 密钥</a>点击「创建 API
+            密钥」。填写便于识别的名称，如 <code>laptop-chat</code>。选择<a href="#groups">分组</a
+            >，按需设置有效期、额度和模型限制。保存后复制密钥。
+          </p>
+          <h2 id="env">设置环境变量</h2>
+          <p>
+            在终端选择对应的命令，运行后按提示粘贴密钥。输入时密钥不会回显。请在同一个终端中运行<a
+              href="#request"
+              >首次 API 调用</a
+            >的示例。
+          </p>
+          <div class="sample" data-example="env"></div>
+          <div class="note">
+            这些设置只对当前终端及其启动的进程有效。使用图形客户端时，请将密钥填入客户端自己的 API
+            Key 栏。Codex 桌面版请按<a href="#codex-desktop/desktop-import">环境变量图解</a>设置。Codex 桌面版请按<a href="#codex-desktop/desktop-import">环境变量图解</a>单独设置。
+          </div>
+          <h2>密钥泄露怎么办</h2>
+          <p>
+            立即在控制台禁用泄露的密钥，检查<a href="https://ai.maszr.space/usage-logs/common"
+              >使用日志</a
+            >，为应用创建并替换新密钥。确认应用恢复后删除旧密钥。前端网页应通过你自己的服务端调用接口，避免将密钥打包到浏览器。
+          </p>
+        </article>
+        <article id="groups" hidden>
+          <h1>模型与分组</h1>
+          <p>
+            分组决定一把密钥可以请求哪些模型。下面是试运营期间的分组示例。实时价格看<a
+              href="https://ai.maszr.space/pricing"
+              >模型广场</a
+            >，当前密钥的权限以<a href="#models">模型列表接口</a>为准。
+          </p>
+          <h2>选择分组</h2>
+          <p>
+            只想用限免模型时，创建密钥时明确选择
+            <code>free</code>。切换到其他分组前，先查看该组价格。限免活动与模型供应可能调整。
+          </p>
+          <div id="catalog"></div>
+          <h2>填写模型 ID</h2>
+          <p>
+            点击上表中的复制按钮，把模型 ID 原样填入客户端的 Model 栏或请求体的
+            <code>model</code> 字段。显示名称、分组名和模型 ID 是不同的字段。
+          </p>
+          <h2>找不到指定模型</h2>
+          <p>
+            确认客户端使用了正确密钥，检查分组和密钥的模型限制。修改配置后刷新模型列表。仍然找不到时，请选择该密钥实际返回的其他模型。
+          </p>
+        </article>
+        <article id="clients" hidden>
+          <h1>客户端接入</h1>
+          <p>
+            先选你想做的事。每个教程都可以单独跟着操作，配置同一个编程助手时选一种管理工具就够了。
+          </p>
+          <h2>我想聊天</h2>
+          <div class="paths">
+            <a href="https://ai.maszr.space/playground"
+              ><i data-icon="chat"></i
+              ><span><strong>网页游乐场</strong><small>直接打开，免安装</small></span
+              ><i data-icon="arrow"></i></a
+            ><a href="#cherry"
+              ><i data-icon="desktop"></i
+              ><span><strong>Cherry Studio</strong><small>在电脑上安装聊天软件</small></span
+              ><i data-icon="arrow"></i></a
+            ><a href="#generic"
+              ><i data-icon="layers"></i
+              ><span><strong>其他聊天客户端</strong><small>已装好支持自定义地址的软件</small></span
+              ><i data-icon="arrow"></i
+            ></a>
+          </div>
+          <h2>我想用编程助手</h2>
+          <p>
+            第一次使用建议直连。点自己的客户端，按图填写地址与密钥即可。需要在多个供应商之间切换时，再选 Magpie、CC Switch 或 Cockpit Tools。
+          </p>
+          <div class="paths">
+            <a href="#codex-desktop"
+              ><i data-icon="desktop"></i
+              ><span><strong>Codex 桌面版</strong><small>用官方图形界面添加网关 · 图文教程</small></span
+              ><i data-icon="arrow"></i></a
+            ><a href="#magpie"
+              ><i data-icon="rocket"></i
+              ><span><strong>Magpie</strong><small>一键导入 · Codex 或 Claude Code</small></span
+              ><i data-icon="arrow"></i></a
+            ><a href="#ccswitch"
+              ><i data-icon="layers"></i
+              ><span
+                ><strong>CC Switch</strong><small>切换 Codex 或 Claude Code 的供应商</small></span
+              ><i data-icon="arrow"></i></a
+            ><a href="#cockpit"
+              ><i data-icon="box"></i
+              ><span
+                ><strong>Cockpit Tools</strong><small>在 Codex 里用本地网关转换接口</small></span
+              ><i data-icon="arrow"></i
+            ></a>
+          </div>
+          <h2>我想直接用终端里的编程助手</h2>
+          <p>
+            两种客户端都能直接使用站内密钥。Codex 发送 Responses 请求，Claude Code 发送 Messages 请求，MasZR AI 在服务端完成转换。
+          </p>
+          <div class="paths">
+            <a href="#codex"
+              ><i data-icon="wave"></i
+              ><span><strong>Codex CLI</strong><small>下载或编辑 config.toml</small></span
+              ><i data-icon="arrow"></i></a
+            ><a href="#claude"
+              ><i data-icon="key"></i
+              ><span><strong>Claude Code</strong><small>下载或编辑 settings.json</small></span
+              ><i data-icon="arrow"></i
+            ></a>
+          </div>
+          <h2>电脑是什么系统？</h2>
+          <p>
+            大多数 Windows 电脑选 x64。点「设置 → 系统 → 系统信息」，处理器显示 ARM 时选 ARM64。 Mac
+            用户可在苹果菜单的「关于本机」中查看芯片型号。手机用户可以直接使用网页游乐场。
+          </p>
+        </article>
+        <article id="cherry" hidden>
+          <h1>Cherry Studio</h1>
+          <p>适合在电脑上聊天、翻译和写作。装好软件后填一次地址和密钥，就能新建对话。</p>
+          <h2 id="install-cherry">下载与安装</h2>
+          <section class="installer">
+            <div class="systems">
+              <button aria-pressed="true">Windows</button><button aria-pressed="false">macOS</button
+              ><button aria-pressed="false">Linux</button>
+            </div>
+            <div class="package">
+              <div class="guide-actions">
+                <a
+                  href="https://github.com/CherryHQ/cherry-studio/releases/download/v2.2.11/Cherry-Studio-2.2.11-win-x64-setup.exe"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >下载 x64<i data-icon="external"></i></a
+                ><a
+                  href="https://github.com/CherryHQ/cherry-studio/releases/download/v2.2.11/Cherry-Studio-2.2.11-win-arm64-setup.exe"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >下载 ARM64<i data-icon="external"></i
+                ></a>
+              </div>
+              <p>
+                大多数 Windows 电脑选 x64。点「设置 → 系统 → 系统信息」，处理器显示 ARM 时选 ARM64。
+                双击下载的 setup.exe，按安装向导完成安装并打开。
+              </p>
+            </div>
+            <div class="package" hidden>
+              <div class="guide-actions">
+                <a
+                  href="https://github.com/CherryHQ/cherry-studio/releases/download/v2.2.11/Cherry-Studio-2.2.11-mac-arm64.dmg"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >Apple 芯片<i data-icon="external"></i></a
+                ><a
+                  href="https://github.com/CherryHQ/cherry-studio/releases/download/v2.2.11/Cherry-Studio-2.2.11-mac-x64.dmg"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >Intel<i data-icon="external"></i
+                ></a>
+              </div>
+              <p>
+                点左上角苹果菜单 → 关于本机。M 系列芯片选 Apple 芯片，Intel 处理器选 Intel。打开
+                .dmg，把应用拖到「应用程序」再打开。
+              </p>
+            </div>
+            <div class="package" hidden>
+              <div class="guide-actions">
+                <a
+                  href="https://github.com/CherryHQ/cherry-studio/releases/download/v2.2.11/Cherry-Studio-2.2.11-linux-x64.deb"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >x64 · deb<i data-icon="external"></i></a
+                ><a
+                  href="https://github.com/CherryHQ/cherry-studio/releases/download/v2.2.11/Cherry-Studio-2.2.11-linux-x64.AppImage"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >x64 · AppImage<i data-icon="external"></i
+                ></a>
+              </div>
+              <p>
+                Ubuntu 或 Debian 选择 .deb，双击后点「安装」。其他发行版可选 AppImage，在文件属性 →
+                权限中允许作为程序执行，再双击运行。下方最新版页面也提供 ARM64 包。
+              </p>
+            </div>
+            <div class="release">
+              <a
+                href="https://github.com/CherryHQ/cherry-studio/releases/latest"
+                target="_blank"
+                rel="noopener noreferrer"
+                >查看官方最新版<i data-icon="external"></i
+              ></a>
+              · 直链版本 v2.2.11
+            </div>
+          </section>
+          <p>
+            也可以从<a
+              href="https://www.cherry-ai.com/download"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Cherry Studio 下载页<i data-icon="external"></i></a
+            >选择系统。 如果下载页显示一长串文件，展开
+            <b>Assets</b>，按上面对应的系统和文件名选择。跳过 Source code 源码包。
+          </p>
+          <h2>添加 MasZR AI</h2>
+          <p>
+            先在<a href="https://ai.maszr.space/keys" target="_blank" rel="noopener noreferrer"
+              >控制台<i data-icon="external"></i></a
+            >点「创建 API
+            密钥」，填一个好记的名称，选「免费（free）」分组并保存。找到刚建的那一行，复制完整密钥。下面用
+            DeepSeek V4.1 Flash 演示。
+          </p>
+          <ol>
+            <li>点左下角的齿轮进入「设置」，找到「模型服务」或「供应商」，点「添加」或加号。</li>
+            <li>
+              名称填 MasZR AI，类型选 <b>OpenAI 兼容</b>。有接口选项时选 <b>Chat Completions</b>。
+            </li>
+            <li>
+              把刚复制的密钥粘到 API 密钥栏，把下面的 Base URL 粘到 API 地址栏。启用这个供应商。
+            </li>
+            <li>
+              点「管理」或获取模型列表，找到下面的模型
+              ID，点旁边的加号。列表为空时可手动添加，同一处的显示名称可填 DeepSeek。
+            </li>
+          </ol>
+          <dl class="fields">
+            <dt>名称</dt>
+            <dd>
+              <code>MasZR AI</code><button aria-label="复制名称" data-copy="MasZR AI"></button>
+            </dd>
+            <dt>Base URL</dt>
+            <dd>
+              <code>https://ai.maszr.space/v1</code
+              ><button aria-label="复制Base URL" data-copy="https://ai.maszr.space/v1"></button>
+            </dd>
+            <dt>模型 ID</dt>
+            <dd>
+              <code>deepseek-v4.1-flash</code
+              ><button aria-label="复制模型 ID" data-copy="deepseek-v4.1-flash"></button>
+            </dd>
+          </dl>
+          <p>回到聊天页，新建对话，点顶部的模型名称，找到 MasZR AI 下的 DeepSeek 模型。</p>
+          <h2>检查是否接通</h2>
+          <p>
+            新建会话，发送「只回复：连接成功」。看到正常回复后，到<a
+              href="https://ai.maszr.space/usage-logs/common"
+              target="_blank"
+              rel="noopener noreferrer"
+              >使用日志<i data-icon="external"></i></a
+            >按时间查看本次记录，确认模型和密钥名称。能聊天后，再试读一个文件等操作。工具调用能力会因模型而异。
+          </p>
+          <p>
+            如果提示 404，查看地址下方的预览，请求路径应以
+            <code>/v1/chat/completions</code> 结尾。<a href="#generic">对照地址示例</a>
+          </p>
+        </article>
+        <article id="codex-desktop" hidden>
+          <h1>Codex 桌面版</h1>
+          <p>在桌面应用里添加 MasZR AI 网关，直接使用自己的站内密钥。服务端负责转换请求，无需另装代理。习惯终端的用户请看 <a href="#codex">Codex CLI</a>。</p>
+          <h2 id="desktop-install">安装并准备密钥</h2>
+          <div class="guide-actions">
+            <a href="https://chatgpt.com/download/" target="_blank" rel="noopener noreferrer">下载桌面应用<i data-icon="external"></i></a>
+            <a href="https://ai.maszr.space/keys" target="_blank" rel="noopener noreferrer">打开 API 密钥<i data-icon="external"></i></a>
+          </div>
+          <ol>
+            <li>选择 Windows 或 macOS。Windows 跳转商店时点「获取」或「安装」。Mac 打开下载的安装包，将应用拖入「应用程序」。打开应用，找到 Codex。</li>
+            <li>在本站点击「创建 API 密钥」，名称填 <code>codex-pc</code>，分组选 <code>free</code>，保存后复制。已有密钥请核对<a href="#groups">分组与模型</a>。</li>
+          </ol>
+          <h2 id="desktop-import">把密钥保存在这台电脑上</h2>
+          <figure class="gateway-demo">
+            <div class="gw-window">
+              <div class="gw-title"><i data-icon="key"></i>电脑里的环境变量</div>
+              <div class="gw-input"><span>变量名</span><code>MASZR_API_KEY</code><button data-copy="MASZR_API_KEY" aria-label="复制变量名"></button></div>
+              <div class="gw-input"><span>变量值</span><code>sk-••••••••••••</code></div>
+            </div>
+            <figcaption>图 1 · 变量名填在 Codex，变量值是你刚复制的密钥。图中的圆点仅为示意。</figcaption>
+          </figure>
+          <p>Windows 按开始键搜「编辑帐户的环境变量」，在上半部分「用户变量」点「新建」，按图填好并逐层确定。也可以在 PowerShell 或 Mac 的「终端」复制下方对应命令，回车后按提示粘贴密钥，再按回车。输入时密钥隐藏。</p>
+          <div class="sample" data-example="desktopKey"></div>
+          <p>从托盘或菜单栏完全退出桌面应用，再重新打开。Windows 如果读不到变量，注销系统后再登录。Mac 命令适用于默认的 zsh，本次系统登录期间有效，下次登录后需重新设置。</p>
+          <h2 id="desktop-menu">在 Codex 里添加网关</h2>
+          <p>
+            打开桌面应用的「设置」，找到 <b>模型提供商</b>（Model Providers）。
+            在「模型提供商与网关」页面点右侧的 <b>添加</b>，选菜单最下方的
+            <b>网关或自定义提供商</b>（Gateway or custom provider）。
+          </p>
+          <figure class="gateway-demo">
+            <div class="gw-window gw-menu">
+              <strong>模型提供商与网关</strong>
+              <div class="gw-toolbar">提供商与网关<span class="gw-mark">添加</span></div>
+              <div class="gw-provider"><i data-icon="box"></i>OpenAI<small>内置提供商</small></div>
+              <div class="gw-dropdown">
+                <span>Amazon Bedrock Runtime</span>
+                <span>Amazon Bedrock Mantle</span>
+                <span>Google Cloud</span>
+                <span class="gw-focus"><i data-icon="layers"></i>网关或自定义提供商<small>兼容 OpenAI 的模型端点</small></span>
+              </div>
+            </div>
+            <figcaption>图 2 · 添加菜单示意。编辑已有的 MasZR AI 网关时，点它右侧的「… → 编辑网关」。首次接入请点「添加」，保留原来的提供商。</figcaption>
+          </figure>
+
+          <h2 id="desktop-form">照图填写并保存</h2>
+          <p>名称填 MasZR AI，基础 URL 保留末尾的 <code>/v1</code>。身份验证选「环境变量」，下面填 <code>MASZR_API_KEY</code>。确认没有运行中的任务后，设为当前提供商并保存。</p>
+          <figure class="gateway-demo">
+            <div class="gw-window gw-form">
+              <div class="gw-title"><i data-icon="layers"></i>添加网关或自定义提供商</div>
+              <span>名称 <small>Name</small></span>
+              <div class="gw-input">MasZR AI<button data-copy="MasZR AI" aria-label="复制网关名称"></button></div>
+              <span>基础 URL <small>Base URL</small></span>
+              <div class="gw-input gw-focus"><code>https://ai.maszr.space/v1</code><button data-copy="https://ai.maszr.space/v1" aria-label="复制 Codex 基础 URL"></button></div>
+              <div class="gw-input"><span>身份验证 <small>Authentication</small></span><b>环境变量 ﹀</b></div>
+              <span>API 密钥环境变量</span><div class="gw-input"><code>MASZR_API_KEY</code><button data-copy="MASZR_API_KEY" aria-label="复制变量名称"></button></div>
+              <div class="gw-input">设为当前服务提供商<span class="gw-switch" role="img" aria-label="已打开"></span></div>
+              <div class="gw-save"><span>取消</span><span class="gw-mark">保存</span></div>
+            </div>
+            <figcaption>图 3 · 点右边的图标复制对应内容，再填入客户端。示意图中的开关仅展示保存时的状态。</figcaption>
+          </figure>
+          <h2 id="desktop-test">让模型出现在列表里</h2>
+          <p>新建聊天，查看模型菜单。若已经能选 <code>deepseek-v4.1-flash</code>，直接试发消息。只看到内置模型时，还需要为这个网关指定模型目录。</p>
+          <ol>
+            <li>完全退出应用。Windows 按 <kbd>Win + R</kbd>，输入 <code>%USERPROFILE%\.codex</code>。Mac 在访达按 <kbd>⌘ + Shift + G</kbd>，输入 <code>~/.codex</code>。打开文件夹后，先复制一份 <code>config.toml</code> 作为备份。</li>
+            <li>用记事本或纯文本编辑器打开原文件，搜索 <code>ai.maszr.space</code>。把下方两行放在这个网关的 <code>base_url</code> 下一行、下一个方括号标题之前。已存在的同名项只改值，每项保留一次。</li>
+          </ol>
+          <div class="sample" data-example="desktopCatalog"></div>
+          <p>如果还没有配置文件，可在<a href="https://ai.maszr.space/keys">密钥页 → 快速接入</a>选择 Codex Desktop 和模型，下载 <code>config.toml</code> 放入上面的文件夹。已有其他提供商的用户请保留原文件，按上一步合并。</p>
+          <p>重新打开应用，新建聊天，选择下图中的模型。发出测试消息后再问「刚才我让你回复什么？」。打开<a href="https://ai.maszr.space/usage-logs/common">使用日志</a>，对照请求时间、密钥名称和模型。</p>
+          <figure class="gateway-demo">
+            <div class="gw-window">
+              <div class="gw-title"><i data-icon="chat"></i>Codex · 新聊天</div>
+              <div class="gw-input">只回复「连接成功」<button data-copy="只回复「连接成功」" aria-label="复制测试消息"></button></div>
+              <div class="gw-input gw-focus"><code>deepseek-v4.1-flash</code><button data-copy="deepseek-v4.1-flash" aria-label="复制完整模型名"></button></div>
+              <div class="gw-result"><i data-icon="check"></i>使用日志里应出现 <code>deepseek-v4.1-flash</code></div>
+            </div>
+            <figcaption>图 4 · 验证示意。收到回复，且本站有对应的新记录，就确认这次请求走了 MasZR AI。</figcaption>
+          </figure>
+
+          <h2 id="desktop-help">常见问题与切回原配置</h2>
+          <details><summary>提示 401 或 403 怎么办？</summary><p>401 时检查变量名、密钥有效期和多余空格。403 时检查密钥的模型限制。模型不可用时，核对所选分组、当前模型和余额。</p></details>
+          <details><summary>目录还是空的？</summary><p>确认客户端已更新、变量已经生效且目录地址与网关同域。已有的 <code>model_catalog_json</code> 本地目录会优先加载。想保留原有配置可用 <a href="#codex">CLI 独立配置</a>验证。</p></details>
+          <details>
+            <summary>怎样切回原来的提供商？</summary>
+            <p>先结束运行中的任务。进入「设置 → 模型提供商」，在原提供商右侧点「… → 切换提供商」。按提示重启并新建聊天。保留新网关，以后还可以切回来。</p>
+          </details>
+          <p>图中为中文操作示意。想对照英文界面，可打开 <a href="https://learn.chatgpt.com/docs/enterprise/connect-to-a-gateway" target="_blank" rel="noopener noreferrer">OpenAI 官方网关指南</a>，在「Configure the provider」下选择 Desktop。</p>
+        </article>
+        <article id="magpie" hidden>
+          <h1>Magpie</h1>
+          <p>
+            已有多个供应商时，可以用 Magpie 管理连接。选用此方式时需保持 Magpie 运行。只用本站可直接接入 <a href="#codex-desktop">Codex 桌面版</a>、<a href="#codex">Codex CLI</a> 或 <a href="#claude">Claude Code</a>。
+          </p>
+          <p>
+            准备好你要使用的助手。还没安装？先看 <a href="#codex/install-codex">Codex 安装</a> 或
+            <a href="#claude/install-claude">Claude Code 安装</a
+            >，完成安装后回到本页。已用别的工具管理同一个助手时，先在原工具里恢复配置或关闭接管。
+          </p>
+          <h2 id="install-magpie">下载与安装</h2>
+          <section class="installer">
+            <div class="systems">
+              <button aria-pressed="true">Windows</button><button aria-pressed="false">macOS</button
+              ><button aria-pressed="false">Linux</button>
+            </div>
+            <div class="package">
+              <div class="guide-actions">
+                <a
+                  href="https://github.com/yetone/magpie-releases/releases/download/v0.1.7606/magpie-windows-amd64.exe"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >下载 x64<i data-icon="external"></i></a
+                ><a
+                  href="https://github.com/yetone/magpie-releases/releases/download/v0.1.7606/magpie-windows-arm64.exe"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >下载 ARM64<i data-icon="external"></i
+                ></a>
+              </div>
+              <p>
+                大多数 Windows 电脑选 x64。点「设置 → 系统 → 系统信息」，处理器显示 ARM 时选 ARM64。
+                双击下载的 magpie-windows 文件，按提示打开桌面版。首次启动后再点下面的导入按钮。
+              </p>
+            </div>
+            <div class="package" hidden>
+              <div class="guide-actions">
+                <a
+                  href="https://github.com/yetone/magpie-releases/releases/download/v0.1.7606/magpie-darwin-arm64.dmg"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >Apple 芯片<i data-icon="external"></i></a
+                ><a
+                  href="https://github.com/yetone/magpie-releases/releases/download/v0.1.7606/magpie-darwin-amd64.dmg"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >Intel<i data-icon="external"></i
+                ></a>
+              </div>
+              <p>
+                点左上角苹果菜单 → 关于本机。M 系列芯片选 Apple 芯片，Intel 处理器选 Intel。打开
+                .dmg，把应用拖到「应用程序」再打开。
+              </p>
+            </div>
+            <div class="package" hidden>
+              <div class="guide-actions">
+                <a href="https://usemagpie.ai/" target="_blank" rel="noopener noreferrer"
+                  >打开官方下载页<i data-icon="external"></i
+                ></a>
+              </div>
+              <p>
+                在官网选 Linux，复制官网提供的安装命令，在终端中粘贴并回车。安装完成后从应用菜单打开
+                Magpie。
+              </p>
+            </div>
+            <div class="release">
+              <a
+                href="https://github.com/yetone/magpie-releases/releases/latest"
+                target="_blank"
+                rel="noopener noreferrer"
+                >查看官方最新版<i data-icon="external"></i
+              ></a>
+              · 直链版本 v0.1.7606
+            </div>
+          </section>
+          <p>
+            桌面版文件名以 magpie 开头，带 cli 的是命令行版。 如果下载页显示一长串文件，展开
+            <b>Assets</b>，按上面对应的系统和文件名选择。跳过 Source code 源码包。
+          </p>
+          <h2 id="import-magpie">一键导入 MasZR AI</h2>
+          <p>
+            先在<a href="https://ai.maszr.space/keys" target="_blank" rel="noopener noreferrer"
+              >控制台<i data-icon="external"></i></a
+            >点「创建 API
+            密钥」，填一个好记的名称，选「免费（free）」分组并保存。找到刚建的那一行，复制完整密钥。下面用
+            DeepSeek V4.1 Flash 演示。
+          </p>
+          <div class="guide-actions">
+            <a
+              href="https://usemagpie.ai/import#name=MasZR%20AI&amp;id=maszr&amp;chat=https%3A%2F%2Fai.maszr.space%2Fv1&amp;website=https%3A%2F%2Fai.maszr.space"
+              target="_blank"
+              rel="noopener noreferrer"
+              >一键导入 Magpie<i data-icon="external"></i></a
+            ><a href="https://ai.maszr.space/keys" target="_blank" rel="noopener noreferrer"
+              >打开 API 密钥<i data-icon="external"></i
+            ></a>
+          </div>
+          <ol>
+            <li>
+              在装有 Magpie 的电脑上点击上方导入按钮。如果跳到英文页面，点「Open
+              magpie」或打开应用，允许浏览器唤起 Magpie。
+            </li>
+            <li>
+              在 Magpie 弹窗里核对名称为 MasZR AI，Chat 地址为
+              <code>https://ai.maszr.space/v1</code>。将密钥粘贴进应用里的 Key 栏，确认导入。
+            </li>
+            <li>
+              打开「供应商」，展开 MasZR AI。看到模型列表后，找到
+              <code>deepseek-v4.1-flash</code> 并启用。继续看下方「指定助手」步骤。
+            </li>
+          </ol>
+          <details>
+            <summary>浏览器没有打开 Magpie？手动添加</summary>
+            <p>
+              打开「供应商 → ＋ 添加供应商 → 自定义」，选择 OpenAI Chat
+              Completions。按下方填写，供应商 ID 用 <code>maszr</code>，API
+              密钥填自己刚复制的值，保存。模型可以自动获取。
+            </p>
+            <dl class="fields">
+              <dt>名称</dt>
+              <dd>
+                <code>MasZR AI</code><button aria-label="复制名称" data-copy="MasZR AI"></button>
+              </dd>
+              <dt>Base URL</dt>
+              <dd>
+                <code>https://ai.maszr.space/v1</code
+                ><button aria-label="复制Base URL" data-copy="https://ai.maszr.space/v1"></button>
+              </dd>
+              <dt>模型 ID</dt>
+              <dd>
+                <code>deepseek-v4.1-flash</code
+                ><button aria-label="复制模型 ID" data-copy="deepseek-v4.1-flash"></button>
+              </dd>
+            </dl>
+          </details>
+          <h2>指定助手使用这个模型</h2>
+          <ol>
+            <li>打开 Magpie 的 Agent 页面，找到要使用的 Codex 或 Claude Code。</li>
+            <li>
+              在模型选择中找到 MasZR AI，选
+              <code>maszr/deepseek-v4.1-flash</code>。如有写入提示，确认目标应用后应用配置。
+            </li>
+            <li>完全退出并重新启动助手，打开一个新会话。旧会话可能还在用上一个模型。</li>
+          </ol>
+          <h2>检查是否接通</h2>
+          <p>
+            新建会话，发送「只回复：连接成功」。看到正常回复后，到<a
+              href="https://ai.maszr.space/usage-logs/common"
+              target="_blank"
+              rel="noopener noreferrer"
+              >使用日志<i data-icon="external"></i></a
+            >按时间查看本次记录，确认模型和密钥名称。能聊天后，再试读一个文件等操作。工具调用能力会因模型而异。
+          </p>
+          <p>
+            需要恢复时，在 Agent 页将对应助手切回原来的配置，再退出 Magpie。更多界面说明见<a
+              href="https://usemagpie.ai/docs/zh/start"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Magpie 官方图文指南<i data-icon="external"></i></a
+            >。
+          </p>
+        </article>
+        <article id="ccswitch" hidden>
+          <h1>CC Switch</h1>
+          <p>
+            适合已经装好 Codex 或 Claude
+            Code，想在不同供应商之间切换的用户。第一次接入时先保存好原来的配置。
+          </p>
+          <p>
+            准备好你要使用的助手。还没安装？先看 <a href="#codex/install-codex">Codex 安装</a> 或
+            <a href="#claude/install-claude">Claude Code 安装</a
+            >，完成安装后回到本页。已用别的工具管理同一个助手时，先在原工具里恢复配置或关闭接管。
+          </p>
+          <h2 id="install-cc">下载与安装</h2>
+          <section class="installer">
+            <div class="systems">
+              <button aria-pressed="true">Windows</button><button aria-pressed="false">macOS</button
+              ><button aria-pressed="false">Linux</button>
+            </div>
+            <div class="package">
+              <div class="guide-actions">
+                <a
+                  href="https://github.com/farion1231/cc-switch/releases/download/v4.0.61/CC-Switch-v4.0.61-Windows.msi"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >下载 x64<i data-icon="external"></i></a
+                ><a
+                  href="https://github.com/farion1231/cc-switch/releases/download/v4.0.61/CC-Switch-v4.0.61-Windows-arm64.msi"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >下载 ARM64<i data-icon="external"></i
+                ></a>
+              </div>
+              <p>
+                大多数 Windows 电脑选 x64。点「设置 → 系统 → 系统信息」，处理器显示 ARM 时选 ARM64。
+                双击 .msi，点击 Next → Install → Finish，从开始菜单打开 CC Switch。
+              </p>
+            </div>
+            <div class="package" hidden>
+              <div class="guide-actions">
+                <a
+                  href="https://github.com/farion1231/cc-switch/releases/download/v4.0.61/CC-Switch-v4.0.61-macOS.dmg"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >下载 macOS 版<i data-icon="external"></i
+                ></a>
+              </div>
+              <p>双击 .dmg，把 CC Switch 拖入「应用程序」，从那里打开一次。</p>
+            </div>
+            <div class="package" hidden>
+              <div class="guide-actions">
+                <a
+                  href="https://github.com/farion1231/cc-switch/releases/download/v4.0.61/CC-Switch-v4.0.61-Linux-x86_64.deb"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >x64 · deb<i data-icon="external"></i></a
+                ><a
+                  href="https://github.com/farion1231/cc-switch/releases/download/v4.0.61/CC-Switch-v4.0.61-Linux-x86_64.AppImage"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >x64 · AppImage<i data-icon="external"></i
+                ></a>
+              </div>
+              <p>
+                Ubuntu 或 Debian 选择 .deb，双击后点「安装」。其他发行版可选 AppImage，在文件属性 →
+                权限中允许作为程序执行，再双击运行。下方最新版页面也提供 ARM64 包。
+              </p>
+            </div>
+            <div class="release">
+              <a
+                href="https://github.com/farion1231/cc-switch/releases/latest"
+                target="_blank"
+                rel="noopener noreferrer"
+                >查看官方最新版<i data-icon="external"></i
+              ></a>
+              · 直链版本 v4.0.61
+            </div>
+          </section>
+          <p>
+            安装后先打开一次，浏览器才能将导入请求交给它。 如果下载页显示一长串文件，展开
+            <b>Assets</b>，按上面对应的系统和文件名选择。跳过 Source code 源码包。
+          </p>
+          <h2>从控制台导入</h2>
+          <p>
+            先在<a href="https://ai.maszr.space/keys" target="_blank" rel="noopener noreferrer"
+              >控制台<i data-icon="external"></i></a
+            >点「创建 API
+            密钥」，填一个好记的名称，选「免费（free）」分组并保存。找到刚建的那一行，复制完整密钥。下面用
+            DeepSeek V4.1 Flash 演示。
+          </p>
+          <div class="guide-actions">
+            <a href="https://ai.maszr.space/keys" target="_blank" rel="noopener noreferrer"
+              >去控制台选密钥导入<i data-icon="external"></i
+            ></a>
+          </div>
+          <ol>
+            <li>
+              找到密钥所在行，点击右侧「⋯」菜单，选择 <b>CC Switch</b>。如果看不到，向右滚动表格。
+            </li>
+            <li>
+              在「填入 CC Switch」窗口选择 Codex 或 Claude Code，名称填 MasZR AI，主模型选
+              <code>deepseek-v4.1-flash</code>。Claude
+              的其他模型栏也选同一模型，避免自动请求其他型号。
+            </li>
+            <li>
+              点击「打开 CC
+              Switch」，允许浏览器打开应用。先关掉「导入后立即切换」，确认添加。已登录的控制台会把密钥交给应用，导入链接请勿转发。
+            </li>
+          </ol>
+          <h2>检查接口格式并启用</h2>
+          <ol>
+            <li>
+              回到 CC Switch，选顶部对应的助手，在 MasZR AI
+              旁点「编辑」。如果上一步没打开应用，点「＋」添加自定义供应商，用下方参数手填，密钥填你的站内密钥。
+            </li>
+            <li>
+              打开高级选项，找到 API 格式，选 <b>OpenAI Chat Completions</b>。核对地址以
+              <code>/v1</code> 结尾，保存。
+            </li>
+            <li>
+              在「代理」页面启动本地代理，为对应的 Codex 或 Claude Code
+              打开接管。回到供应商列表，启用 MasZR AI。保持 CC Switch 运行，重启助手并新建会话。
+            </li>
+          </ol>
+          <dl class="fields">
+            <dt>名称</dt>
+            <dd>
+              <code>MasZR AI</code><button aria-label="复制名称" data-copy="MasZR AI"></button>
+            </dd>
+            <dt>Base URL</dt>
+            <dd>
+              <code>https://ai.maszr.space/v1</code
+              ><button aria-label="复制Base URL" data-copy="https://ai.maszr.space/v1"></button>
+            </dd>
+            <dt>模型 ID</dt>
+            <dd>
+              <code>deepseek-v4.1-flash</code
+              ><button aria-label="复制模型 ID" data-copy="deepseek-v4.1-flash"></button>
+            </dd>
+          </dl>
+          <h2>检查是否接通</h2>
+          <p>
+            新建会话，发送「只回复：连接成功」。看到正常回复后，到<a
+              href="https://ai.maszr.space/usage-logs/common"
+              target="_blank"
+              rel="noopener noreferrer"
+              >使用日志<i data-icon="external"></i></a
+            >按时间查看本次记录，确认模型和密钥名称。能聊天后，再试读一个文件等操作。工具调用能力会因模型而异。
+          </p>
+          <p>
+            如只需直连，关闭接管后按 <a href="#codex-desktop">Codex 桌面版</a>、<a href="#codex">Codex CLI</a> 或 <a href="#claude">Claude Code</a> 的步骤操作。要恢复时，先切回原供应商，再关闭对应应用的代理接管。
+          </p>
+        </article>
+        <article id="cockpit" hidden>
+          <h1>Cockpit Tools</h1>
+          <p>
+            已安装 Codex 的用户可以让 Cockpit Tools 启动本地网关，转换本站的对话请求。还没有 Codex
+            时先看 <a href="#codex/install-codex">安装步骤</a>。Claude Code 用户可以<a href="#claude">直接连接</a>。
+          </p>
+          <h2 id="install-cockpit">下载与安装</h2>
+          <section class="installer">
+            <div class="systems">
+              <button aria-pressed="true">Windows</button><button aria-pressed="false">macOS</button
+              ><button aria-pressed="false">Linux</button>
+            </div>
+            <div class="package">
+              <div class="guide-actions">
+                <a
+                  href="https://github.com/jlcodes99/cockpit-tools/releases/download/v1.6.8/Cockpit.Tools_1.6.8_x64-setup.exe"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >下载 x64<i data-icon="external"></i></a
+                ><a
+                  href="https://github.com/jlcodes99/cockpit-tools/releases/download/v1.6.8/Cockpit.Tools_1.6.8_arm64-setup.exe"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >下载 ARM64<i data-icon="external"></i
+                ></a>
+              </div>
+              <p>
+                大多数 Windows 电脑选 x64。点「设置 → 系统 → 系统信息」，处理器显示 ARM 时选 ARM64。
+                双击 setup.exe，按向导安装，从开始菜单打开 Cockpit Tools。
+              </p>
+            </div>
+            <div class="package" hidden>
+              <div class="guide-actions">
+                <a
+                  href="https://github.com/jlcodes99/cockpit-tools/releases/download/v1.6.8/Cockpit.Tools_1.6.8_universal.dmg"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >下载通用版<i data-icon="external"></i
+                ></a>
+              </div>
+              <p>双击 universal.dmg，将 Cockpit Tools 拖入「应用程序」，然后从应用程序目录打开。</p>
+            </div>
+            <div class="package" hidden>
+              <div class="guide-actions">
+                <a
+                  href="https://github.com/jlcodes99/cockpit-tools/releases/download/v1.6.8/Cockpit.Tools_1.6.8_amd64.deb"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >x64 · deb<i data-icon="external"></i></a
+                ><a
+                  href="https://github.com/jlcodes99/cockpit-tools/releases/download/v1.6.8/Cockpit.Tools_1.6.8_amd64.AppImage"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >x64 · AppImage<i data-icon="external"></i
+                ></a>
+              </div>
+              <p>
+                Ubuntu 或 Debian 选择 .deb，双击后点「安装」。其他发行版可选 AppImage，在文件属性 →
+                权限中允许作为程序执行，再双击运行。下方最新版页面也提供 ARM64 包。
+              </p>
+            </div>
+            <div class="release">
+              <a
+                href="https://github.com/jlcodes99/cockpit-tools/releases/latest"
+                target="_blank"
+                rel="noopener noreferrer"
+                >查看官方最新版<i data-icon="external"></i
+              ></a>
+              · 直链版本 v1.6.8
+            </div>
+          </section>
+          <p>
+            选择和电脑系统匹配的安装程序。 如果下载页显示一长串文件，展开
+            <b>Assets</b>，按上面对应的系统和文件名选择。跳过 Source code 源码包。
+          </p>
+          <h2>新建模型供应商</h2>
+          <p>
+            先在<a href="https://ai.maszr.space/keys" target="_blank" rel="noopener noreferrer"
+              >控制台<i data-icon="external"></i></a
+            >点「创建 API
+            密钥」，填一个好记的名称，选「免费（free）」分组并保存。找到刚建的那一行，复制完整密钥。下面用
+            DeepSeek V4.1 Flash 演示。
+          </p>
+          <ol>
+            <li>打开 Cockpit Tools，进入 <b>Codex → 模型供应商</b>，点「新增模型供应商」。</li>
+            <li>
+              选择自定义供应商。按下方填写名称和 Base URL。在 API Key 区域添加并粘贴自己的密钥。
+            </li>
+            <li>
+              将「协议」改为 <b>Chat Completions</b>，获取模型并选中下面的模型
+              ID。如果没有自动出现，手动添加模型后保存。
+            </li>
+          </ol>
+          <dl class="fields">
+            <dt>名称</dt>
+            <dd>
+              <code>MasZR AI</code><button aria-label="复制名称" data-copy="MasZR AI"></button>
+            </dd>
+            <dt>Base URL</dt>
+            <dd>
+              <code>https://ai.maszr.space/v1</code
+              ><button aria-label="复制Base URL" data-copy="https://ai.maszr.space/v1"></button>
+            </dd>
+            <dt>模型 ID</dt>
+            <dd>
+              <code>deepseek-v4.1-flash</code
+              ><button aria-label="复制模型 ID" data-copy="deepseek-v4.1-flash"></button>
+            </dd>
+          </dl>
+          <h2>用网关启动 Codex</h2>
+          <p>
+            在供应商列表里找到 MasZR AI，运行对话测试。确认使用「Chat Completions ·
+            网关」后点击「启用并启动」。若提示指定应用位置，选本机安装的 Codex。保留 Cockpit Tools
+            在后台，在新启动的 Codex 中选择对应模型。
+          </p>
+          <h2>检查是否接通</h2>
+          <p>
+            新建会话，发送「只回复：连接成功」。看到正常回复后，到<a
+              href="https://ai.maszr.space/usage-logs/common"
+              target="_blank"
+              rel="noopener noreferrer"
+              >使用日志<i data-icon="external"></i></a
+            >按时间查看本次记录，确认模型和密钥名称。能聊天后，再试读一个文件等操作。工具调用能力会因模型而异。
+          </p>
+          <p>
+            若显示 Responses 路径错误，回到供应商编辑页面检查协议。若之前已在 CC Switch 或 Magpie
+            中接管 Codex，请先用原工具恢复再启动。要切回时选择原来的供应商并重新启动 Codex。
+          </p>
+        </article>
+        <article id="codex" hidden>
+          <h1>Codex CLI</h1>
+          <p>创建一个名叫 maszr 的独立配置。只在带 --profile maszr 启动时使用。客户端直接向 MasZR AI 发送 Responses 请求。</p>
+          <div class="endpoint"><b>基础 URL</b><code>https://ai.maszr.space/v1</code><button data-copy="https://ai.maszr.space/v1" aria-label="复制基础 URL"></button></div>
+          <h2 id="install-codex">安装 Codex</h2>
+          <ol>
+            <li>
+              打开
+              <a href="https://nodejs.org/zh-cn/download" target="_blank" rel="noopener"
+                >Node.js 下载页</a
+              >，选 LTS 稳定版。Windows 选 Installer（.msi），Mac 选
+              Installer（.pkg），运行安装包一路按提示完成安装。Linux 按该页选择发行版并安装 Node.js
+              和 npm。
+            </li>
+            <li>
+              Windows 按开始菜单搜索 PowerShell，Mac 打开「终端」，Linux
+              打开终端。按系统选择下方示例，复制粘贴后回车。
+            </li>
+          </ol>
+          <div class="sample" data-example="codexInstall"></div>
+          <p>
+            看到 codex-cli 和版本号就安装成功了。已安装的用户可以从下一步开始。<a
+              href="https://developers.openai.com/codex/cli/"
+              target="_blank"
+              rel="noopener"
+              >官方安装说明</a
+            >
+          </p>
+          <h2 id="file-codex">选择模型和配置</h2>
+          <p>打开<a href="https://ai.maszr.space/keys">控制台 → API 密钥</a>，创建一把 <code>free</code> 分组密钥。下方示例使用 <code>deepseek-v4.1-flash</code>。其他分组请点「快速接入」，选择 Codex CLI 和<a href="#groups">对应模型</a>，下载配置。</p>
+          <div class="guide-actions">
+            <a download="maszr.config.toml" href="/config.toml"
+              >下载 maszr.config.toml<i data-icon="arrow"></i
+            ></a>
+          </div>
+          <ol>
+            <li>Windows 按 <kbd>Win + R</kbd>，输入 <code>%USERPROFILE%</code> 并回车。Mac 在访达按 <kbd>⌘ + Shift + H</kbd>。Linux 打开用户主目录。</li>
+            <li>打开 <code>.codex</code> 文件夹，找不到就新建。Mac 按 <kbd>⌘ + Shift + .</kbd>、Linux 按 <kbd>Ctrl + H</kbd> 可显示隐藏目录。</li>
+            <li>把下载的文件放到里面，确认文件名为 <code>maszr.config.toml</code>。已有同名文件时请先备份。</li>
+          </ol>
+          <details><summary>查看配置内容或手动创建</summary><p>用纯文本编辑器保存为 UTF-8，检查文件名末尾没有多余的 .txt。在文件里搜索 base_url，确认地址带 /v1。模型目录通过同一个站内密钥加载。</p><div class="sample" data-example="codexConfig"></div></details>
+          <h2>输入密钥并启动</h2>
+          <p>打开一个新终端，选对应的标签。Windows 用 PowerShell，Mac 通常用 Zsh，Linux 通常用 Bash。先复制命令运行，看到 API Key 提示后，回到控制台复制密钥，粘贴并按回车。输入时屏幕不显示密钥。</p>
+          <div class="sample" data-example="env"></div>
+          <p>在同一个终端进入自己的项目目录，运行下面的命令。只在你熟悉的项目中确认信任。</p>
+          <div class="sample" data-example="codexRun"></div>
+          <h2>确认接通</h2>
+          <p>输入「只回复连接成功」，收到回答后再问「我刚才让你回复什么？」。在<a href="https://ai.maszr.space/usage-logs/common">使用日志</a>里按时间核对模型与密钥。也可以在一个测试文件夹放入 hello.txt，要求助手只读出第一行，检查工具调用。需要切换模型时，输入 /model，选择当前密钥有权访问的模型。</p>
+          <p>关闭这个终端即可退出临时环境。下次打开新终端，重复输入密钥和启动步骤。若遇到 401，请检查密钥是否完整。模型不可用时，核对分组、模型限制和额度。客户端提示命令参数无法识别时，请先更新到官方新版。</p>
+        </article>
+        <article id="claude" hidden>
+          <h1>Claude Code</h1>
+          <p>使用单独的 settings.json 启动，保留原有的 Claude Code 设置。客户端直接向 MasZR AI 发送 Messages 请求。Windows 和 macOS 都可以使用。</p>
+          <div class="endpoint"><b>基础 URL</b><code>https://ai.maszr.space</code><button data-copy="https://ai.maszr.space" aria-label="复制基础 URL"></button></div>
+          <h2 id="install-claude">安装 Claude Code</h2>
+          <ol>
+            <li>
+              Windows 用户先从
+              <a href="https://git-scm.com/download/win" target="_blank" rel="noopener"
+                >Git for Windows 官网</a
+              >下载对应电脑的安装程序，双击安装，保留默认选项。Mac 和 Linux 可直接进入下一步。
+            </li>
+            <li>
+              Windows 在开始菜单搜 PowerShell 并打开，Mac 或 Linux
+              打开终端。选中对应系统，复制官方安装命令并回车。
+            </li>
+          </ol>
+          <div class="sample" data-example="claudeInstall"></div>
+          <p>
+            安装后重新打开终端，输入 <code>claude --version</code>，看到版本号即可继续。若 Windows
+            找不到 winget，打开 Microsoft Store 更新「应用安装程序」，或按
+            <a href="https://code.claude.com/docs/zh-CN/setup" target="_blank" rel="noopener"
+              >官方安装页</a
+            >的 PowerShell 方式安装。
+          </p>
+          <h2 id="file-claude">选择模型和配置</h2>
+          <p>打开<a href="https://ai.maszr.space/keys">控制台 → API 密钥</a>，创建一把 <code>free</code> 分组密钥。下方示例使用 <code>deepseek-v4.1-flash</code>。其他分组请点「快速接入」，选择 Claude Code 和<a href="#groups">对应模型</a>，下载配置。</p>
+          <div class="guide-actions">
+            <a download="settings.json" href="/settings.json"
+              >下载 settings.json<i data-icon="arrow"></i
+            ></a>
+          </div>
+          <ol>
+            <li>Windows 按 <kbd>Win + R</kbd>，输入 <code>%USERPROFILE%</code> 并回车。Mac 在访达按 <kbd>⌘ + Shift + H</kbd>。Linux 打开用户主目录。</li>
+            <li>打开 <code>MasZR-Claude</code> 文件夹，找不到就新建。Mac 按 <kbd>⌘ + Shift + .</kbd>、Linux 按 <kbd>Ctrl + H</kbd> 可显示隐藏目录。</li>
+            <li>把下载的文件放到里面，确认文件名为 <code>settings.json</code>。已有同名文件时请先备份。</li>
+          </ol>
+          <details><summary>查看配置内容或手动创建</summary><p>用纯文本编辑器保存为 UTF-8，检查文件名末尾没有多余的 .txt。检查 ANTHROPIC_BASE_URL，地址到域名结束。更换模型时请把文件里四处模型名一起改掉。</p><div class="sample" data-example="claudeConfig"></div></details>
+          <h2>输入密钥并启动</h2>
+          <p>打开一个新终端，选对应的标签。Windows 用 PowerShell，Mac 通常用 Zsh，Linux 通常用 Bash。先复制命令运行，看到 API Key 提示后，回到控制台复制密钥，粘贴并按回车。输入时屏幕不显示密钥。</p>
+          <div class="sample" data-example="env"></div>
+          <p>在同一个终端进入自己的项目目录，运行下面的命令。只在你熟悉的项目中确认信任。</p>
+          <div class="sample" data-example="claudeRun"></div>
+          <h2>确认接通</h2>
+          <p>输入「只回复连接成功」，收到回答后再问「我刚才让你回复什么？」。在<a href="https://ai.maszr.space/usage-logs/common">使用日志</a>里按时间核对模型与密钥。也可以在一个测试文件夹放入 hello.txt，要求助手只读出第一行，检查工具调用。命令中的 --bare 会跳过个人插件和自动化钩子。需要现有插件时，请先确认它们不会覆盖网关或密钥。</p>
+          <p>关闭这个终端即可退出临时环境。下次打开新终端，重复输入密钥和启动步骤。若遇到 401，请检查密钥是否完整。模型不可用时，核对分组、模型限制和额度。客户端提示命令参数无法识别时，请先更新到官方新版。</p>
+        </article>
+        <article id="generic" hidden>
+          <h1>其他聊天客户端</h1>
+          <p>
+            想从安装开始？查看
+            <a href="#cherry">Cherry Studio 下载和安装</a
+            >。已有软件请在「设置」里找「模型服务」或「供应商」，选择添加自定义供应商。
+          </p>
+          <p>
+            在支持自定义接口的聊天或编程客户端中添加服务商。先用普通文本对话验证连通性，再开启工具调用等可选功能。
+          </p>
+          <h2>填写连接信息</h2>
+          <dl>
+            <dt>接口类型</dt>
+            <dd>OpenAI 兼容 · Chat Completions</dd>
+            <dt>Base URL</dt>
+            <dd>
+              <code>https://ai.maszr.space/v1</code
+              ><button aria-label="复制接口地址" data-copy="https://ai.maszr.space/v1"></button>
+            </dd>
+            <dt>API Key</dt>
+            <dd>从<a href="https://ai.maszr.space/keys">控制台</a>复制的密钥，直接粘贴原值</dd>
+            <dt>Model</dt>
+            <dd>
+              <code>deepseek-v4.1-flash</code>（free 分组）<button
+                aria-label="复制模型"
+                data-copy="deepseek-v4.1-flash"
+              ></button>
+            </dd>
+          </dl>
+          <h2>检查最终请求地址</h2>
+          <p>
+            如果客户端自动追加 <code>/v1</code>，地址只填
+            <code>https://ai.maszr.space</code
+            >。如果客户端要求完整的对话端点，填写下方地址。最终路径中的
+            <code>/v1</code> 应当只出现一次。
+          </p>
+          <div class="sample" data-example="url"></div>
+          <h2>验证连接</h2>
+          <p>
+            保存后刷新模型列表，选择与密钥分组匹配的模型，发送“你好”。如果客户端测试失败，先在终端<a
+              href="#models"
+              >查询模型</a
+            >，确认相同密钥可以访问接口。
+          </p>
+        </article>
+        <article id="request" hidden>
+          <h1>首次 API 调用</h1>
+          <div class="endpoint">
+            <b>Base URL</b><code>https://ai.maszr.space/v1</code
+            ><button aria-label="复制接口地址" data-copy="https://ai.maszr.space/v1"></button>
+          </div>
+          <h2>准备密钥</h2>
+          <ol>
+            <li>
+              <a href="https://ai.maszr.space/sign-up">注册账号</a>，完成邮箱验证后登录控制台。
+            </li>
+            <li>
+              打开 <a href="https://ai.maszr.space/keys">API 密钥</a>，点击「创建 API
+              密钥」，填写名称并选择 <code>free</code> 分组。
+            </li>
+            <li>
+              复制密钥，在运行示例的终端中设置环境变量 <code>MASZR_API_KEY</code>。<a
+                href="#keys/env"
+                >查看设置方法</a
+              >
+            </li>
+          </ol>
+          <h2>发送第一条消息</h2>
+          <p>
+            这里使用免费分组的
+            <strong>DeepSeek V4.1 Flash</strong>。选择一种语言，在本机终端或服务端运行。
+          </p>
+          <div class="sample" data-example="quick"></div>
+          <h2>确认结果</h2>
+          <p>
+            响应中
+            <code>choices[0].message.content</code>
+            是模型的回答。下面是一个简化示例，实际措辞可能不同。
+          </p>
+          <div class="sample" data-example="answer"></div>
+          <p>
+            如果遇到错误，先<a href="#models">查询密钥可用的模型</a>，再按<a href="#errors"
+              >状态码排查</a
+            >。想在聊天软件里使用？直接查看<a href="#clients">客户端接入</a>。
+          </p>
+        </article>
+        <article id="models" hidden>
+          <h1>查询模型</h1>
+          <div class="method"><b>GET</b><code>/v1/models</code></div>
+          <p>获取这把 API 密钥当前可见的模型。查询结果会随密钥分组、模型限制和服务可用性变化。</p>
+          <h2>请求示例</h2>
+          <p>
+            使用 <code>Authorization: Bearer &lt;密钥&gt;</code> 请求头鉴权，无需请求体。请先<a
+              href="#keys/env"
+              >设置环境变量</a
+            >。
+          </p>
+          <div class="sample" data-example="list"></div>
+          <h2>读取返回值</h2>
+          <p>
+            遍历 <code>data</code> 数组，取出每个对象的 <code>id</code>，用作<a href="#chat"
+              >对话请求</a
+            >的模型 ID。以下示例省略了其余字段。
+          </p>
+          <div class="sample" data-example="modelResult"></div>
+          <p>如果返回空列表，检查密钥所属的分组和模型限制是否存在交集。</p>
+        </article>
+        <article id="chat" hidden>
+          <h1>对话补全</h1>
+          <div class="method post"><b>POST</b><code>/v1/responses</code></div>
+          <p>Codex 使用 HTTP 流式输出。本站的转换渠道需要客户端随请求发送完整对话历史。请关闭 WebSocket，并避免用 previous_response_id 续接会话。模型目录见 <code>GET /v1/models?format=codex</code>。</p>
+          <div class="method post"><b>POST</b><code>/v1/messages</code></div>
+          <p>Claude Code 使用 Messages 接口，支持流式回复。<code>POST /v1/messages/count_tokens</code> 提供输入量估算，正式用量以使用日志为准。工具调用效果取决于所选模型。</p>
+          <div class="method post"><b>POST</b><code>/v1/chat/completions</code></div>
+          <p>
+            将消息按时间顺序传给模型，获得一条回复。多轮对话需要客户端将必要的历史消息一并传回。
+          </p>
+          <h2>请求参数</h2>
+          <p>使用 Bearer 密钥鉴权，请求内容类型为 <code>application/json</code>。</p>
+          <dl>
+            <dt>model</dt>
+            <dd>必填，字符串。使用<a href="#models">模型列表</a>返回的 ID。</dd>
+            <dt>messages</dt>
+            <dd>
+              必填，消息数组。每条文本消息包含角色 <code>role</code> 和内容 <code>content</code>。
+            </dd>
+            <dt>stream</dt>
+            <dd>
+              可选，布尔值。设置为 <code>true</code> 时逐段返回。<a href="#stream">查看流式示例</a>
+            </dd>
+          </dl>
+          <h2>多轮对话</h2>
+          <p>使用 <code>user</code> 传入提问，使用 <code>assistant</code> 传入上一轮的回答。</p>
+          <div class="sample" data-example="chat"></div>
+          <h2>处理回复</h2>
+          <p>
+            先检查 HTTP 状态码。成功时读取 <code>choices[0].message.content</code>。如果响应附带
+            <code>usage</code>，可以读取其中的输入和输出 token 数。实际扣费请查看<a href="#usage"
+              >使用日志</a
+            >。
+          </p>
+        </article>
+        <article id="stream" hidden>
+          <h1>流式响应</h1>
+          <p>开启流式输出后，应用可以边接收边显示回答。请求仍然发送到对话补全接口。</p>
+          <h2>发起请求</h2>
+          <p>
+            在请求体中设置 <code>stream: true</code>。使用 curl 时加上
+            <code>-N</code> 以关闭输出缓冲。
+          </p>
+          <div class="sample" data-example="stream"></div>
+          <h2>读取增量文本</h2>
+          <p>
+            下面是简化的 SSE
+            数据。每个事件由空行分隔。网络分块可能把一行拆成多段，先拼成完整事件再解析 JSON。
+          </p>
+          <div class="sample" data-example="sse"></div>
+          <p>
+            依次追加 <code>choices[0].delta.content</code>，跳过仅含角色或空内容的事件。读到
+            <code>[DONE]</code> 时结束。连接意外中断时保留已显示的文本，避免重复提交产生额外用量。
+          </p>
+        </article>
+        <article id="usage" hidden>
+          <h1>额度与用量</h1>
+          <p>
+            账户余额、密钥可用额度和模型价格分别影响一次调用。诊断余额问题时，建议依次检查下面三项。
+          </p>
+          <h2>账户与密钥</h2>
+          <p>
+            打开<a href="https://ai.maszr.space/wallet">钱包</a
+            >查看账户余额。密钥额度用于限制单个应用的消耗，调高密钥上限不会增加账户余额。若有新用户赠送额度问题，请提供用户
+            ID 和注册时间给管理员核对。
+          </p>
+          <h2>模型价格</h2>
+          <p>
+            在<a href="https://ai.maszr.space/pricing">模型广场</a
+            >按分组查看输入和输出价格。按量计费时，历史消息也会计入输入。参考价格时注意每千或每百万
+            token 的单位及缓存等独立计价项。
+          </p>
+          <h2>核对一笔调用</h2>
+          <p>
+            进入<a href="https://ai.maszr.space/usage-logs/common">使用日志</a
+            >，按时间、密钥名称和模型筛选记录，核对分组、输入输出量和费用。若有疑问，请记录请求
+            ID，以便管理员定位。
+          </p>
+        </article>
+        <article id="studio" hidden>
+          <h1>生图站进度</h1>
+          <p>
+            MasZR Studio 正在开发中。你可以<a href="https://studio.maszr.space">打开生图站</a
+            >预览创作界面和示例。
+          </p>
+          <h2>当前可用范围</h2>
+          <p>
+            本站试运营分组当前提供文本对话接口。创作界面的示例图片仅供预览，聊天模型能理解图片也不代表可以生成图片。
+          </p>
+          <h2>后续开放</h2>
+          <p>
+            站内生图模型、账号联动和额度结算仍在开发。正式开放时会在站内公告说明支持的模型、价格及使用方式。
+          </p>
+        </article>
+        <article id="errors" hidden>
+          <h1>常见问题</h1>
+          <p>先记录 HTTP 状态码和返回的错误信息，再按下面的步骤排查。</p>
+          <h2>账号与验证</h2>
+          <p>
+            收不到验证码时先确认邮箱地址、垃圾邮件和发送间隔。人机验证持续加载时，检查浏览器是否允许该页面运行脚本，刷新后重试。
+          </p>
+          <h2>请求错误</h2>
+          <dl>
+            <dt>400</dt>
+            <dd>
+              检查 JSON 格式、模型 ID 和消息数组。暂时移除可选参数，用<a href="#request">最小示例</a
+              >验证。
+            </dd>
+            <dt>401</dt>
+            <dd>检查 Bearer 请求头、环境变量、密钥状态和有效期。确认运行程序的终端已加载密钥。</dd>
+            <dt>402 / 403</dt>
+            <dd>按错误信息检查账户余额、密钥额度、模型权限和 IP 限制。</dd>
+            <dt>404</dt>
+            <dd>
+              核对请求路径，排除重复的 <code>/v1</code>。如果提示模型不存在，检查<a href="#models"
+                >模型列表</a
+              >。
+            </dd>
+            <dt>429</dt>
+            <dd>降低请求频率与并发数，按响应中的等待时间重试。若提示额度耗尽，请先检查余额。</dd>
+            <dt>5xx</dt>
+            <dd>留存请求 ID，稍后重试或选择同组其他模型。连续失败时停止自动重试。</dd>
+          </dl>
+          <h2>联系管理员</h2>
+          <p>
+            通过原有联系渠道发送发生时间和时区、请求 ID、模型
+            ID、分组及脱敏后的错误信息。请勿附上完整密钥、验证码、Cookie 或私人对话。
+          </p>
+        </article>
+        <nav id="paging" aria-label="相邻章节"></nav>
+        <footer>
+          © 2026 MasZR AI<a href="https://ai.maszr.space/user-agreement">用户协议</a
+          ><a href="https://ai.maszr.space/privacy-policy">隐私政策</a>
+        </footer>
+      </main>
+      <aside id="outline" aria-label="本页目录">
+        <h3 data-icon="list">本页目录</h3>
+        <nav></nav>
+      </aside>
+    </div>
+    <dialog aria-label="搜索文档">
+      <div class="query">
+        <i data-icon="search"></i
+        ><input
+          type="search"
+          placeholder="搜索客户端、模型、错误码…"
+          aria-label="关键词"
+          autocomplete="off"
+        /><button aria-label="关闭搜索" data-icon="close"></button>
+      </div>
+      <div id="results"></div>
+    </dialog>
+    <div id="toast" role="status"></div>
+  </body>
+</html>

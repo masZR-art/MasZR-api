@@ -266,7 +266,15 @@ func probeCandidates() ([]probeTarget, error) {
 	targets := []probeTarget{}
 	for _, ability := range abilities {
 		target := probeTarget{ability.ChannelId, ability.Model}
-		if ability.ChannelType != constant.ChannelTypeOpenAI || seen[target] || !probeTextModel(target.Model) || !helper.HasPriceOrRatioEntry(target.Model) {
+		if seen[target] || !probeTextModel(target.Model) || !helper.HasPriceOrRatioEntry(target.Model) {
+			continue
+		}
+		if ability.ChannelType == constant.ChannelTypeAdvancedCustom {
+			channel, err := model.CacheGetChannel(target.Channel)
+			if err != nil || !supportsProbeChat(channel, target.Model) {
+				continue
+			}
+		} else if ability.ChannelType != constant.ChannelTypeOpenAI {
 			continue
 		}
 		seen[target] = true
@@ -404,9 +412,20 @@ func (modelProbeHandler) Enabled() bool {
 	return false
 }
 
+func supportsProbeChat(channel *model.Channel, name string) bool {
+	if channel == nil {
+		return false
+	}
+	if channel.Type == constant.ChannelTypeAdvancedCustom {
+		_, matched := channel.GetOtherSettings().AdvancedCustom.MatchPathForModel("/v1/chat/completions", name)
+		return matched
+	}
+	return channel.Type == constant.ChannelTypeOpenAI
+}
+
 func canProbe(channel *model.Channel, name string) bool {
 	return channel != nil && channel.Status == common.ChannelStatusEnabled &&
-		channel.Type == constant.ChannelTypeOpenAI && slices.Contains(channel.GetModels(), name) &&
+		supportsProbeChat(channel, name) && slices.Contains(channel.GetModels(), name) &&
 		probeTextModel(name) && helper.HasPriceOrRatioEntry(name)
 }
 

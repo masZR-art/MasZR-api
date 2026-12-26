@@ -680,6 +680,31 @@ func TestListModelsUsesAdvancedCustomEndpointTypesFromPricingCache(t *testing.T)
 		constant.EndpointTypeOpenAI,
 		constant.EndpointTypeOpenAIResponse,
 	}, payload.Data[0].SupportedEndpointTypes)
+
+	require.True(t, supportsProbeChat(channel, "gemini-3.5-flash"))
+	settings := channel.GetOtherSettings()
+	settings.AdvancedCustom.Routes = settings.AdvancedCustom.Routes[1:]
+	channel.SetOtherSettings(settings)
+	require.False(t, supportsProbeChat(channel, "gemini-3.5-flash"))
+
+	for _, allowed := range []bool{true, false} {
+		out := httptest.NewRecorder()
+		ctx, _ := gin.CreateTestContext(out)
+		ctx.Request = httptest.NewRequest(http.MethodGet, "/v1/models?format=codex&client_version=0.179.0", nil)
+		ctx.Set("id", 1003)
+		common.SetContextKey(ctx, constant.ContextKeyTokenModelLimitEnabled, true)
+		common.SetContextKey(ctx, constant.ContextKeyTokenModelLimit, map[string]bool{"gemini-3.5-flash": allowed})
+		ListModels(ctx, constant.ChannelTypeOpenAI)
+		require.Equal(t, "private, no-store", out.Header().Get("Cache-Control"))
+		var result struct{ Models []gin.H }
+		require.NoError(t, common.Unmarshal(out.Body.Bytes(), &result))
+		if allowed {
+			require.Len(t, result.Models, 1)
+			require.Equal(t, "gemini-3.5-flash", result.Models[0]["slug"])
+		} else {
+			require.JSONEq(t, `{"models":[]}`, out.Body.String())
+		}
+	}
 }
 
 func TestListModelsTokenLimitIncludesTieredBillingModel(t *testing.T) {

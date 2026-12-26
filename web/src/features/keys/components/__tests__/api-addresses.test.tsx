@@ -214,3 +214,26 @@ it('keeps long addresses readable within the scrollable panel and updates when c
   )
   expect(await navigator.clipboard.readText()).toBe('https://new.example.com')
 })
+
+it('copies direct agent configurations without embedding a credential', async () => {
+  const user = userEvent.setup()
+  const copy = vi.spyOn(navigator.clipboard, 'writeText')
+  client.setQueryData(['user-models-ccswitch'], {
+    data: ['deepseek-v4.1-flash'],
+  })
+  renderAddresses({})
+  await user.click(screen.getByRole('button', { name: 'Quick setup' }))
+  const panel = within(
+    await screen.findByRole('dialog', { name: 'Quick setup' })
+  )
+  await user.click(panel.getByRole('button', { name: 'Copy config.toml' }))
+  expect(copy).toHaveBeenCalledWith(
+    expect.stringContaining('/v1/models?format=codex')
+  )
+  await user.click(panel.getByRole('button', { name: 'Claude Code' }))
+  await user.click(panel.getByRole('button', { name: 'Copy settings.json' }))
+  const env = JSON.parse(String(copy.mock.calls.at(-1)?.[0])).env
+  expect(env.ANTHROPIC_BASE_URL).toEqual(window.location.origin)
+  expect(env.ANTHROPIC_MODEL).toBe('deepseek-v4.1-flash')
+  expect(env).not.toHaveProperty('ANTHROPIC_API_KEY')
+})

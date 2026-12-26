@@ -1,0 +1,11 @@
+model_provider = "maszr"
+model = "deepseek-v4.1-flash"
+web_search = "disabled"
+
+[model_providers.maszr]
+name = "MasZR AI"
+base_url = "https://ai.maszr.space/v1"
+model_catalog_url = "https://ai.maszr.space/v1/models?format=codex"
+wire_api = "responses"
+env_key = "MASZR_API_KEY"
+supports_websockets = false

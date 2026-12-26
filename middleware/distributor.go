@@ -40,6 +40,10 @@ func Distribute() func(c *gin.Context) {
 			}
 		}()
 		requestPath := common.NormalizeRelayPath(c.Request.URL.Path)
+		// The local estimate must pass the same routing checks as an actual message.
+		if requestPath == "/v1/messages/count_tokens" {
+			requestPath = "/v1/messages"
+		}
 		constraints := service.GetChannelConstraints(c)
 		constraints.AddFilter(taskdto.ChannelFilter{
 			Kind:        taskdto.FilterRequestPath,
